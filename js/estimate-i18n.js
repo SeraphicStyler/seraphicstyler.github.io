@@ -1029,9 +1029,31 @@
     included, the two payments by what they pay for, and a send button with no "me". */
  const clearKeys=["est.to", "est.total2", "est.notax", "est.when.buy", "est.when.ship", "est.send2", "est.fee2", "est.lines2"];
  const clear={"en": ["to", "Estimated total", "Not included: import tax, if your country charges it.", "Before I buy", "Before it ships", "Send this estimate", "Per-piece fee", "Full breakdown"], "vi": ["đến", "Tổng ước tính", "Chưa gồm: thuế nhập khẩu, nếu nước bạn có thu.", "Trước khi mình mua", "Trước khi gửi hàng", "Gửi bản ước tính này", "Phí theo món", "Chi tiết đầy đủ"], "zh": ["至", "预估总额", "不含：进口税（如您所在国家征收）。", "购买前", "发货前", "发送此估算", "单件服务费", "完整明细"], "es": ["a", "Total estimado", "No incluido: impuestos de importación, si tu país los cobra.", "Antes de comprar", "Antes del envío", "Enviar esta estimación", "Tarifa por prenda", "Desglose completo"], "ar": ["إلى", "الإجمالي التقديري", "غير مشمول: ضريبة الاستيراد، إن كانت بلدك تفرضها.", "قبل الشراء", "قبل الشحن", "أرسل هذا التقدير", "رسوم لكل قطعة", "التفاصيل الكاملة"], "fr": ["à", "Total estimé", "Non inclus : taxes d’importation, si votre pays en prélève.", "Avant l’achat", "Avant l’envoi", "Envoyer cette estimation", "Frais par pièce", "Détail complet"], "pt": ["a", "Total estimado", "Não incluído: impostos de importação, se o seu país cobrar.", "Antes da compra", "Antes do envio", "Enviar esta estimativa", "Taxa por peça", "Detalhamento completo"], "ru": ["–", "Примерная сумма", "Не включено: импортная пошлина, если её взимает ваша страна.", "До покупки", "До отправки", "Отправить эту оценку", "Сбор за вещь", "Полная разбивка"], "ja": ["～", "見積もり合計", "含まれないもの：輸入税（お住まいの国で課される場合）。", "購入前", "発送前", "この見積もりを送る", "1点ごとの手数料", "詳しい内訳"], "de": ["bis", "Geschätzte Summe", "Nicht enthalten: Einfuhrabgaben, falls dein Land sie erhebt.", "Vor dem Kauf", "Vor dem Versand", "Diese Schätzung senden", "Gebühr pro Teil", "Vollständige Aufschlüsselung"], "ko": ["~", "예상 합계", "포함되지 않음: 수입세(해당 국가에서 부과하는 경우).", "구매 전", "발송 전", "이 견적 보내기", "개당 수수료", "전체 내역"], "hi": ["–", "अनुमानित कुल", "शामिल नहीं: आयात कर, अगर आपका देश लेता है।", "ख़रीदने से पहले", "भेजने से पहले", "यह अनुमान भेजें", "प्रति पीस शुल्क", "पूरा ब्योरा"], "id": ["–", "Perkiraan total", "Tidak termasuk: pajak impor, jika negara Anda mengenakannya.", "Sebelum saya membeli", "Sebelum dikirim", "Kirim perkiraan ini", "Biaya per barang", "Rincian lengkap"], "th": ["–", "ยอดรวมโดยประมาณ", "ไม่รวม: ภาษีนำเข้า หากประเทศของคุณเรียกเก็บ", "ก่อนซื้อ", "ก่อนจัดส่ง", "ส่งใบประเมินนี้", "ค่าบริการต่อชิ้น", "รายละเอียดทั้งหมด"], "it": ["a", "Totale stimato", "Non incluso: tasse di importazione, se il tuo paese le applica.", "Prima dell’acquisto", "Prima della spedizione", "Invia questa stima", "Tariffa per capo", "Dettaglio completo"], "tr": ["–", "Tahmini toplam", "Dahil değil: ülkeniz alıyorsa ithalat vergisi.", "Satın almadan önce", "Gönderimden önce", "Bu tahmini gönder", "Parça başı ücret", "Tam döküm"], "tl": ["hanggang", "Tinatayang kabuuan", "Hindi kasama: buwis sa pag-angkat, kung sinisingil ng iyong bansa.", "Bago ako bumili", "Bago ipadala", "Ipadala ang tantiyang ito", "Bayad bawat piraso", "Buong detalye"], "pl": ["–", "Szacowana suma", "Nie obejmuje: podatku importowego, jeśli Twój kraj go pobiera.", "Przed zakupem", "Przed wysyłką", "Wyślij tę wycenę", "Opłata za sztukę", "Pełne zestawienie"], "nl": ["tot", "Geschat totaal", "Niet inbegrepen: invoerbelasting, als je land die heft.", "Vóór de aankoop", "Vóór verzending", "Deze schatting versturen", "Kosten per stuk", "Volledig overzicht"], "fa": ["تا", "جمع تخمینی", "شامل نیست: مالیات واردات، اگر کشور شما دریافت کند.", "پیش از خرید", "پیش از ارسال", "ارسال این برآورد", "هزینهٔ هر قطعه", "جزئیات کامل"], "km": ["ដល់", "សរុបប៉ាន់ស្មាន", "មិនរួមបញ្ចូល៖ ពន្ធនាំចូល ប្រសិនបើប្រទេសរបស់អ្នកយក។", "មុនពេលទិញ", "មុនពេលផ្ញើ", "ផ្ញើការប៉ាន់ស្មាននេះ", "ថ្លៃក្នុងមួយមុខ", "ព័ត៌មានលម្អិតពេញលេញ"]};
+ const dutyUs={
+  "vi":"Chưa gồm: thuế nhập khẩu Mỹ, khoảng {r}. Khoản này nộp cho hải quan Mỹ, không phải cho mình.",
+  "zh":"不含：美国进口税，约 {r}。该费用支付给美国海关，而非支付给我。",
+  "es":"No incluido: arancel de importación de EE. UU., aprox. {r}. Se paga a la aduana de EE. UU., no a mí.",
+  "ar":"غير مشمول: ضريبة الاستيراد الأمريكية، نحو {r}. تُدفع للجمارك الأمريكية وليس لي.",
+  "fr":"Non inclus : droits d’importation américains, environ {r}. Ils sont réglés aux douanes américaines, pas à moi.",
+  "pt":"Não incluído: imposto de importação dos EUA, cerca de {r}. É pago à alfândega dos EUA, não a mim.",
+  "ru":"Не включено: импортная пошлина США, около {r}. Она уплачивается таможне США, а не мне.",
+  "ja":"含まれないもの：米国の輸入税（約 {r}）。これは米国税関に支払うもので、私への支払いではありません。",
+  "de":"Nicht enthalten: US-Einfuhrabgaben, ca. {r}. Diese gehen an den US-Zoll, nicht an mich.",
+  "ko":"포함되지 않음: 미국 수입세, 약 {r}. 이 금액은 제가 아니라 미국 세관에 납부합니다.",
+  "hi":"शामिल नहीं: अमेरिकी आयात कर, लगभग {r}। यह अमेरिकी कस्टम को जाता है, मुझे नहीं।",
+  "id":"Tidak termasuk: pajak impor AS, sekitar {r}. Ini dibayarkan ke bea cukai AS, bukan kepada saya.",
+  "th":"ไม่รวม: ภาษีนำเข้าสหรัฐฯ ประมาณ {r} ชำระให้ศุลกากรสหรัฐฯ ไม่ใช่ให้ฉัน",
+  "it":"Non incluso: dazi di importazione USA, circa {r}. Vanno pagati alla dogana statunitense, non a me.",
+  "tr":"Dahil değil: ABD ithalat vergisi, yaklaşık {r}. Bu tutar bana değil ABD gümrüğüne ödenir.",
+  "tl":"Hindi kasama: buwis sa pag-angkat ng US, humigit-kumulang {r}. Ibinabayad ito sa customs ng US, hindi sa akin.",
+  "pl":"Nie obejmuje: amerykańskiego cła importowego, około {r}. Płaci się je amerykańskiemu urzędowi celnemu, nie mnie.",
+  "nl":"Niet inbegrepen: Amerikaanse invoerbelasting, ongeveer {r}. Dit gaat naar de Amerikaanse douane, niet naar mij.",
+  "fa":"شامل نیست: مالیات واردات آمریکا، حدود {r}. این مبلغ به گمرک آمریکا پرداخت می‌شود، نه به من.",
+  "km":"មិនរួមបញ្ចូល៖ ពន្ធនាំចូលអាមេរិក ប្រហែល {r}។ ប្រាក់នេះបង់ទៅគយអាមេរិក មិនមែនមកខ្ញុំទេ។"
+ };
  for(const [lang,c] of Object.entries(copy)){
   const d=dict[lang]||(dict[lang]={});
-  if(lang==='vi')d['est.duty.us']='Chưa gồm: thuế nhập khẩu Mỹ, khoảng {r}. Khoản này nộp cho hải quan Mỹ, không phải cho mình.';
+  if(dutyUs[lang])d['est.duty.us']=dutyUs[lang];
   for(const [key,value] of Object.entries(c))d['estimate.'+key]=value;
   const aliases={
    'est.compare':'compare','est.shipto2':'compare','est.stops':'stores','est.complex':'complex','est.green':'green',

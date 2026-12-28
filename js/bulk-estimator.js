@@ -14,10 +14,9 @@
   var repEl = document.getElementById('beRepeats');
   var resEl = document.getElementById('beResale');
   var mtmEl = document.getElementById('beMtm');
-  if (!out || !vEl || !pEl || !rEl) return;
 
   var C = window.CONFIG || {};
-  var FX = (C.fx && C.fx.fallbackVndPerUsd) || 26150;
+  var FX = (C.fx && C.fx.fallbackVndPerUsd) || 25850;
   var BASE = C.baseFee || 250000;
   var MIN = (C.fee && C.fee.minFee) || 500000;
   var MID = (C.fee && C.fee.midThreshold) || 5000000;
@@ -36,7 +35,7 @@
   }
 
   /* Under $1,000 the standard per-item model applies (8%, 7% above 5M₫,
-     350k₫ minimum). From $1,000 the fee is one share of the order at every
+     500k₫ minimum). From $1,000 the fee is one share of the order at every
      size — 15%, or 20% with made-to-measure or rush; the per-piece minimum
      stays only for distinct pieces under $3,000 — repeats of one piece waive
      it, exactly as the footnote says. */
@@ -61,6 +60,14 @@
     return { amount: amount, label: label };
   }
 
+  function quote(value, pieces, repeats, rush) {
+    var cost = value * FX, service = fee(cost, value, pieces, repeats, rush);
+    var total = cost + service.amount + BASE;
+    return { cost:cost, service:service, total:total, base:BASE, fx:FX,
+      first:total-service.amount/2, second:service.amount/2 };
+  }
+  window.SS_GROUP_QUOTE = quote;
+  if (!out || !vEl || !pEl || !rEl) return;
   function render() {
     /* Resale is a different lane: the group rate here would misquote agent
        work at group rates. Route to boutique buying instead of pricing. */
@@ -75,8 +82,8 @@
       out.innerHTML = '<p class="be-waiting">Enter a value and a piece count — the breakdown appears here.</p>';
       return;
     }
-    var totalVnd = totalUsd * FX;
-    var f = fee(totalVnd, totalUsd, pieces, repEl.checked, !!(mtmEl && mtmEl.checked));
+    var q = quote(totalUsd, pieces, repEl.checked, !!(mtmEl && mtmEl.checked));
+    var totalVnd = q.cost, f = q.service;
     var kg = pieces * KG_PER_PIECE;
     var band = (SHIP[rEl.value] || SHIP.us).standard;
 
@@ -95,8 +102,8 @@
     var high = totalVnd + f.amount + BASE + shipHigh;
     /* paid in two: pieces + half the fee + base to begin; the other half of
        the fee + exact shipping before dispatch — the section's own rule */
-    var p1 = totalVnd + f.amount / 2 + BASE;
-    var p2 = f.amount / 2;
+    var p1 = q.first;
+    var p2 = q.second;
     var html = '<dl class="bx-rows">';
     html += row('Pieces at cost', vnd(totalVnd) + ' · ' + usd(totalUsd));
     html += row('Service fee — ' + f.label, vnd(f.amount) + ' · ≈' + usd(f.amount / FX));

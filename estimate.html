@@ -65,31 +65,13 @@
     .preview-note { margin: 0.6rem 0 0.2rem; padding: 0.7rem 0.9rem; border-radius: 12px; border: 1px solid rgba(46,84,173,0.28);
       background: linear-gradient(135deg, rgba(201,182,232,0.32), rgba(238,243,251,0.9)); color: var(--text-primary); }
     html.dark .preview-note { background: linear-gradient(135deg, rgba(201,182,232,0.12), rgba(46,84,173,0.12)); }
-    /* the preview-link card — a distinct object on step 4, not another button in the stack */
-    .share-card { margin-top: 1rem; padding: 1rem 1.05rem 0.95rem; border-radius: 14px; border: 1px dashed rgba(46,84,173,0.38);
-      background: color-mix(in srgb, var(--surface-solid) 70%, transparent); }
-    .share-h { margin: 0; font-family: var(--font-brand); font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--eyebrow-ink); }
-    .share-s { margin: 0.35rem 0 0.7rem; font-size: 0.8rem; line-height: 1.55; color: var(--text-secondary); }
-    .share-row { display: flex; align-items: stretch; gap: 0.5rem; margin-bottom: 0.6rem; }
-    .share-url { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 0.6rem 0.75rem; border-radius: 10px;
-      border: 1px solid var(--surface-border); background: var(--surface-solid); font-family: var(--font-accent); font-size: 0.82rem;
-      letter-spacing: 0.01em; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: all; }
-    .share-url b { font-weight: 600; color: var(--accent-deep, var(--accent)); }
-    .share-copy { flex: 0 0 auto; min-width: 4.6rem; min-height: 44px; padding: 0 0.9rem; border-radius: 10px; border: 1px solid rgba(46,84,173,0.35);
-      background: var(--accent); color: var(--cta-text, #fff); font-family: var(--font-brand); font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
-    .share-copy:hover { background: var(--accent-hover); }
-    .share-copy.is-done { background: transparent; color: var(--accent-deep, var(--accent)); }
-    .share-make { width: 100%; margin: 0; }
-    .share-msg { margin-top: 0.4rem; }
     .share-card.is-made .share-make { display: none; }
   </style>
-<link href="css/estimate.css?v=2026-11-25a" rel="stylesheet"/>
+<link href="css/estimate.css?v=2026-12-27b" rel="stylesheet"/>
 <link href="css/night-sky.css?v=2026-10-28a" rel="stylesheet"/>
 <script src="js/night-sky.js?v=2026-10-28a" defer></script>
   <script src="js/i18n-site.js?v=2026-09-12" defer></script>
   <script src="js/geo-lang.js?v=2026-10-02" defer></script>
-  <link rel="stylesheet" href="css/reading-highlight.css?v=2026-11-26a">
-  <script src="js/reading-highlight.js?v=2026-11-15a" defer></script>
 </head>
 <body>
 <div aria-hidden="true" class="grain"></div>
@@ -101,14 +83,14 @@
 <span class="brand-styler">Styler</span>
 </a>
 </header>
-<main class="est-main" data-rh-scope>
+<main class="est-main">
 <a class="est-skip" href="#estQuiz" data-i18n="est.h2">Skip to estimator</a>
 <!-- ===== ESTIMATE ===== -->
 <section id="estimate">
 <div class="wrap">
 <div class="section-head center">
 <h1 data-i18n="est.h2">Get your price</h1>
-<p class="lead narrow" data-i18n="est.intro">Type the price, choose where it’s going, and your total appears. You don’t pay anything yet.</p>
+<p class="lead narrow" data-i18n="est.intro">Enter the shop price and choose your shipping destination. Your estimate updates automatically. No payment is required.</p>
 </div>
 <p class="est-fallback">If the calculator does not load, <a href="sourcingandstyling" target="_top">Read the fees</a> or <a href="service-request.html?service=sourcing" target="_top">request a written quote</a>.</p>
 <div aria-label="Sourcing cost estimator" class="quiz" id="estQuiz">
@@ -116,7 +98,7 @@
 <!-- Step 1 — items -->
 <div class="quiz-step is-active" data-step="1">
 <h2 class="quiz-q est-step-h"><span class="est-n">1</span> <span data-i18n="est.items.h">Your pieces</span></h2>
-<p class="quiz-help small muted" data-i18n="est.items.note" id="estItemsNote">Type the price just as the shop shows it.</p>
+<p class="quiz-help small muted" data-i18n="est.items.note" id="estItemsNote">If the tag says 850,000₫, enter 850000. For a price in another currency, include the currency code, such as 35 USD.</p>
 <div class="line-items" id="lineItems"></div>
 <button class="btn btn-ghost" id="addItem" style="margin-top:0.4rem" type="button">+ <span data-i18n="est.add">Add another piece</span></button>
 <p class="est-trace"><a data-i18n="est.trace" href="https://tally.so/r/gD10Kl?about=I%20need%20The%20Trace%20for%20item%20identification&amp;source=trace" target="_top">Only have a photo, or need a custom size? Start a Trace →</a></p>
@@ -181,15 +163,6 @@
 <option data-i18n="ship.r8" value="africa">Africa</option>
 </select>
 </div>
-<details class="share-card" id="shareCard"><summary data-i18n="estimate.share">Share estimate</summary>
-<p class="share-s" data-i18n="est.share.s">Opens this estimate exactly as it stands — same inputs, same rate — straight on this page. It lives 24 hours, then the link dies.</p>
-<div class="share-row" hidden="" id="shareRow">
-<span aria-live="polite" class="share-url" id="shareUrl"></span>
-<button class="share-copy" data-i18n="est.share.copy" id="shareCopy" type="button">Copy</button>
-</div>
-<button class="btn btn-ghost share-make" data-i18n="est.preview.btn" id="previewLink" type="button">Create a 24-hour preview link</button>
-<p class="estimate-note share-msg" id="previewMsg" style="display:none"></p>
-</details>
 </div>
 </details>
 <!-- Step 3: the answer first, then how to pay, then the detail for anyone who wants it -->
@@ -258,9 +231,22 @@ document.addEventListener("DOMContentLoaded",function(){var P=window.SS_PRICING;
  set("minfee",u(s.minFeeVnd/fx));set("order",u(s.orderFeeVnd/fx));set("trace",u(d.trace.usd));set("transfer",pc(s.transferPct));
  set("pct","or "+pc(s.rate)+" of its price when that’s more ("+pc(s.highRate)+" on pieces over "+u(s.highFromVnd/fx)+")");set("shops",String(s.shopsIncluded));});</script>
 </details>
+<div class="share-card" id="shareCard">
+<div class="share-head">
+<h3 class="share-h" id="shareTitle" data-i18n="estimate.share">Share estimate</h3>
+<span class="share-ttl" aria-hidden="true">24h</span>
+</div>
+<p class="share-s" data-i18n="est.share.s">Anyone with the link can see your items, product links, shipping region and exchange rate for 24 hours. Sharing doesn’t place an order.</p>
+<button class="btn btn-ghost share-make" data-i18n="est.preview.btn" id="previewLink" type="button">Create a 24-hour preview link</button>
+<div class="share-row" hidden id="shareRow">
+<a class="share-url" id="shareUrl" dir="ltr" target="_blank" rel="noopener noreferrer"></a>
+<button class="share-copy" data-i18n="est.share.copy" id="shareCopy" type="button">Copy</button>
+</div>
+<p class="estimate-note share-msg" id="previewMsg" role="status" style="display:none"></p>
+</div>
 <button class="btn btn-primary btn-lg" id="sendBasket" style="width:100%;margin-top:1rem" type="button"><span data-i18n="est.send2">Send this estimate</span></button>
 <p class="estimate-note" id="copiedMsg" style="display:none;color:var(--accent-deep)">✓ Basket summary copied — paste it into your DM to me.</p>
-<p class="estimate-note" data-i18n="est.note">I confirm the exact total before you pay anything.</p>
+<p class="estimate-note est-confirm-note" data-i18n="est.note">I confirm the exact total before you pay anything.</p>
 </div>
 </div>
 <div class="quiz-toolbar">
@@ -295,7 +281,7 @@ document.addEventListener("DOMContentLoaded",function(){var P=window.SS_PRICING;
 <script src="js/i18n-dom.js"></script>
 <script src="js/pricing.js?v=2026-11-07b"></script>
 <script src="js/estimate-i18n.js?v=2026-11-25a"></script><script src="js/i18n.js?v=2026-11-07"></script>
-<script src="js/estimator.js?v=2026-11-25a"></script>
+<script src="js/estimator.js?v=2026-12-27b"></script>
 <script>
     /* Esc dismisses an open info tooltip (WCAG 1.4.13) */
     document.addEventListener('keydown', function (e) {
@@ -304,7 +290,7 @@ document.addEventListener("DOMContentLoaded",function(){var P=window.SS_PRICING;
       if (t) t.blur();
     });
   </script>
-<script src="js/estimate-page.js?v=2026-11-25a"></script>
+<script src="js/estimate-page.js?v=2026-12-27"></script>
 <!-- Safety net: this page is served network-fresh, but js/i18n.js is cached (cache-first).
        If a returning visitor's cached i18n engine is older than the .ss-lang-select support,
        the selector renders empty ("No Options"). Populate it ourselves from SS_LANGS if so. -->

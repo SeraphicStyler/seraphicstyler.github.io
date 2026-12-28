@@ -1,0 +1,59 @@
+.et-tour {
+  display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(24px,5vw,68px);
+  max-width: 1040px; margin: 28px auto 0; align-items: center;
+  color: var(--text-primary); font: 400 16px/1.55 var(--font-body);
+}
+.et-tour .et-scene {
+  border: 1px solid var(--surface-border); border-radius: 24px;
+  background: radial-gradient(ellipse at 15% 45%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 65%),var(--bg-primary);
+  padding: clamp(16px,2.4vw,32px); min-width: 0;
+}
+.et-top,.et-bill div,.et-field strong { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.et-top { min-height: 44px; font: 400 22px/1.3 var(--font-display); }
+.et-tour button { background: transparent; border: none; padding: 0; color: inherit; cursor: pointer; text-align: start; }
+.et-tour button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.et-top button { font: 500 15px/1.4 var(--font-body); text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
+.et-stage { display: grid; align-items: center; grid-template-columns: 30% 1fr; gap: 4%; margin: 20px 0; }
+.et-dress { width: 100%; color: var(--accent); }
+.et-paper { padding: 20px; background: var(--surface-solid); border-radius: 14px; box-shadow: 0 12px 36px #28345a12; font-variant-numeric: tabular-nums; }
+.et-field { margin-bottom: 14px; font-size: 15px; }
+.et-field strong { margin-top: 4px; border: 1px solid var(--surface-border); border-radius: 8px; padding: 7px 10px; font-size: 17px; font-weight: 500; }
+.et-bill div { padding: 3px 0; font-size: 15px; }
+.et-bill div:last-child { border-top: 1px solid var(--surface-border); padding-top: 10px; margin-top: 8px; font-size: 16px; }
+.et-scene small { display: block; font: 400 14px/1.55 var(--font-body); }
+.et-tour .et-steps { list-style: none; padding: 0; margin: 0; }
+.et-tour .et-steps li { position:relative; padding:16px 18px; border:1px solid transparent; border-radius:18px; margin:6px 0; }
+.et-steps button { display:flex; align-items:center; width:100%; gap:12px; font:400 clamp(21px,2vw,26px)/1.2 var(--font-display); min-height:44px; }
+.et-steps button::after { content:""; position:absolute; inset:0; border-radius:18px; }
+.et-steps button span { display:grid; place-items:center; flex:0 0 34px; height:34px; border:1px solid var(--surface-border); border-radius:50%; font:500 15px/1 var(--font-body); color:var(--text-primary); }
+.et-tour .et-steps p { margin:5px 0 0; padding-inline-start:46px; font:inherit; color:inherit; }
+.et-tour .et-steps li:hover { border-color:var(--surface-border); }
+.et-tour .et-steps li:has([aria-current=step]) {
+  border-color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,var(--surface-solid));
+  box-shadow:inset 5px 0 var(--accent),0 10px 25px -18px var(--accent);
+}
+.et-steps button[aria-current=step] span { background:var(--accent); color:var(--surface-solid); border-color:var(--accent); font-weight:650; }
+.et-tour .et-focus {
+  --et-fill:color-mix(in srgb,var(--accent) 10%,var(--surface-solid));
+  background:var(--et-fill); box-shadow:0 0 0 6px var(--et-fill),0 0 0 8px var(--accent); border-radius:5px;
+}
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.rm) .et-tour :is(.et-steps li,.et-steps button span,.et-paper>div) {
+    transition:background-color .3s,border-color .3s,box-shadow .3s,color .3s;
+  }
+}
+.et-action { text-align: center; margin: 24px auto 40px; }
+.et-action .btn { font: 500 17px/1.5 var(--font-body); text-transform: none; letter-spacing: normal; padding: 14px 34px; }
+@media(max-width: 900px) {
+  .et-tour { grid-template-columns: minmax(0,1fr); max-width: 560px; gap: 18px; }
+  .et-tour .et-steps li { padding: 12px; }
+  .et-tour .et-steps p { padding-inline-start: 0; }
+}
+@media(max-width: 520px) {
+  .et-stage { display: block; margin: 12px 0; }
+  .et-paper { padding: 16px; }
+  .et-stage { position: relative; }
+  .et-dress { position: absolute; width: 46px; inset-inline-end: 16px; top: 16px; }
+  .et-field:first-child { margin-inline-end: 58px; }
+  .et-top { font-size: 19px; }
+}

@@ -174,10 +174,10 @@ footer .wrap{padding:38px 0 46px;display:grid;gap:26px;grid-template-columns:1.4
   .fd-topbar select{max-width:150px;}
 }
 /* ---------- Skip link ---------- */
-.skip{position:fixed;inset-inline-start:12px;top:-64px;z-index:60;background:var(--cobalt-solid);color:#fff;
+.skip{position:fixed;inset-inline-start:12px;top:12px;z-index:60;background:var(--cobalt-solid);color:#fff;
   font-family:var(--font-body);font-size:.82rem;font-weight:500;padding:9px 16px;border-radius:var(--r-pill);
-  box-shadow:var(--shadow);transition:top .18s ease;}
-.skip:focus{top:12px;}
+  box-shadow:var(--shadow);transform:translateY(-84px);opacity:0;transition:transform .18s cubic-bezier(.23,1,.32,1),opacity .18s cubic-bezier(.23,1,.32,1);}
+.skip:focus{transform:translateY(0);opacity:1;}
 
 /* ---------- Reading progress ---------- */
 .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:50;background:transparent;pointer-events:none;}

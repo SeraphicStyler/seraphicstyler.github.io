@@ -47,19 +47,81 @@
       [93, 46,  48, 'white',  1.4, .70,  -18,  30,  37,  -8]
     ]
   };
+  // Delicate pinpoint micro-stardust & sparse 4-point couture glints for the menu (no bokeh discs).
+  //                  x%  y%   px    alpha   secs  delay  star
+  const MENU_DUST = [
+    [ 8, 16, 2.0, .62,  7.4, -1.2, 0],
+    [18, 28, 1.5, .48,  9.2, -4.1, 0],
+    [33, 14, 1.8, .55,  8.1, -2.7, 0],
+    [11, 78, 2.0, .52, 10.5, -5.8, 0],
+    [29, 86, 1.5, .44,  8.8, -0.9, 0],
+    [39, 68, 1.6, .42,  7.9, -3.4, 0],
+    [ 6, 52, 1.4, .40, 11.2, -6.2, 0],
+    [24,  9, 1.5, .46,  9.6, -2.0, 0],
+    [46, 22, 1.4, .34, 10.1, -7.0, 0],
+    [54, 88, 1.6, .38,  8.6, -1.6, 0],
+    [76, 11, 1.8, .48,  9.4, -4.9, 0],
+    [91, 20, 2.0, .58,  7.6, -3.1, 0],
+    [95, 58, 1.5, .42, 10.8, -2.3, 0],
+    [88, 86, 1.8, .50,  8.9, -6.5, 0],
+    [68, 92, 1.4, .34, 11.4, -1.1, 0],
+    [15, 22, 11,  .72,  9.8, -2.4, 1],
+    [35, 81,  9,  .56, 12.2, -6.8, 1],
+    [89, 14, 10,  .62, 11.0, -4.3, 1]
+  ];
+  const speck = ([x, y, d, o, t, dl, star]) =>
+    `<i class="${star ? 'sb-star' : 'sb-dot'}" style="--x:${x}%;--y:${y}%;--d:${d}px;--o:${o};--t:${t}s;--dl:${dl}s"></i>`;
+  const menuArcs = (id) =>
+    `<svg class="sb-arcs" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">` +
+      `<defs>` +
+        `<linearGradient id="${id}-a" x1="0%" y1="0%" x2="100%" y2="100%">` +
+          `<stop offset="0%" stop-color="var(--sb-arc-hi)" stop-opacity=".08"/>` +
+          `<stop offset="28%" stop-color="var(--sb-arc-hi)" stop-opacity=".75"/>` +
+          `<stop offset="56%" stop-color="var(--sb-arc-tint)" stop-opacity=".55"/>` +
+          `<stop offset="82%" stop-color="var(--sb-arc-hi)" stop-opacity=".42"/>` +
+          `<stop offset="100%" stop-color="var(--sb-arc-hi)" stop-opacity=".04"/>` +
+        `</linearGradient>` +
+        `<linearGradient id="${id}-b" x1="100%" y1="0%" x2="0%" y2="100%">` +
+          `<stop offset="0%" stop-color="var(--sb-arc-hi)" stop-opacity=".04"/>` +
+          `<stop offset="45%" stop-color="var(--sb-arc-tint)" stop-opacity=".48"/>` +
+          `<stop offset="100%" stop-color="var(--sb-arc-hi)" stop-opacity=".06"/>` +
+        `</linearGradient>` +
+        `<linearGradient id="${id}-v" x1="0%" y1="0%" x2="0%" y2="100%">` +
+          `<stop offset="0%" stop-color="var(--sb-arc-hi)" stop-opacity="0"/>` +
+          `<stop offset="20%" stop-color="var(--sb-arc-hi)" stop-opacity=".45"/>` +
+          `<stop offset="80%" stop-color="var(--sb-arc-hi)" stop-opacity=".45"/>` +
+          `<stop offset="100%" stop-color="var(--sb-arc-hi)" stop-opacity="0"/>` +
+        `</linearGradient>` +
+      `</defs>` +
+      `<ellipse class="sb-arc sb-arc-1" stroke="url(#${id}-a)" cx="250" cy="390" rx="520" ry="300" transform="rotate(-14 250 390)" pathLength="1000"/>` +
+      `<ellipse class="sb-arc-glint" cx="250" cy="390" rx="520" ry="300" transform="rotate(-14 250 390)" pathLength="1000"/>` +
+      `<ellipse class="sb-arc sb-arc-2" stroke="url(#${id}-b)" cx="860" cy="240" rx="560" ry="270" transform="rotate(11 860 240)" pathLength="1000"/>` +
+      `<line class="sb-meridian" stroke="url(#${id}-v)" x1="472" y1="88" x2="472" y2="672"/>` +
+    `</svg>`;
   const disc = ([x, y, d, c, b, o, dx, dy, t, dl]) =>
     `<i style="--x:${x}%;--y:${y}%;--d:${d}px;--c:var(--sb-${c});--b:${b}px;--o:${o};--dx:${dx}px;--dy:${dy}px;--t:${t}s;--dl:${dl}s"></i>`;
 
+  let orbits = 0;
   function scene(kind) {
     const el = doc.createElement('div');
     el.className = 'ss-beacon'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
+    if (kind === 'menu') {
+      const id = 'sb-arc-' + (++orbits);
+      el.innerHTML =
+        '<i class="sb-veil sb-veil-a"></i>' +
+        '<i class="sb-veil sb-veil-b"></i>' +
+        '<i class="sb-veil sb-veil-mood"></i>' +
+        '<i class="sb-cursor"></i>' +
+        menuArcs(id) +
+        `<div class="sb-dust">${MENU_DUST.map(speck).join('')}</div>` +
+        '<i class="sb-grain"></i>';
+      return el;
+    }
     const orb = kind === 'page' ? '' : '<div class="sb-orb"><i class="sb-clouds"></i><i class="sb-film-glow"></i><i class="sb-film"></i></div>';
     const grain = kind === 'page' ? '' : '<i class="sb-grain"></i>';
     el.innerHTML = orb + `<div class="sb-bokeh">${DRIFT[kind].map(disc).join('')}</div>` + grain;
     return el;
   }
-
-  let orbits = 0;
   function orbit() {
     const id = 'sb-silver-' + (++orbits), svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'sb-orbit'); svg.setAttribute('viewBox', '0 0 1000 420'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
@@ -177,7 +239,33 @@
     return wake;
   }
 
-  window.SS_BEACON = { scene, orbit, aim, light, flutter };
+  /* Smooth, inertial pointer sheen across an open menu sheet (mouse only, pauses when settled). */
+  function track(host, el) {
+    if (!host || !el) return;
+    const root = doc.documentElement, mq = matchMedia('(prefers-reduced-motion: reduce)');
+    const off = () => mq.matches || root.classList.contains('rm') || root.classList.contains('mono') || root.classList.contains('hc');
+    let tx = 36, ty = 48, cx = 36, cy = 48, ta = 0, ca = 0, raf = 0;
+    const step = () => {
+      raf = 0;
+      cx += (tx - cx) * .09; cy += (ty - cy) * .09; ca += (ta - ca) * .08;
+      el.style.setProperty('--px', cx.toFixed(2) + '%');
+      el.style.setProperty('--py', cy.toFixed(2) + '%');
+      el.style.setProperty('--pa', ca.toFixed(3));
+      if (Math.abs(tx - cx) > .08 || Math.abs(ty - cy) > .08 || Math.abs(ta - ca) > .005) raf = requestAnimationFrame(step);
+    };
+    const kick = () => { if (!raf && !off()) raf = requestAnimationFrame(step); };
+    host.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || off()) return;
+      const r = host.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      tx = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+      ty = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
+      ta = 1; kick();
+    }, { passive: true });
+    host.addEventListener('pointerleave', () => { ta = 0; kick(); });
+  }
+
+  window.SS_BEACON = { scene, orbit, aim, light, flutter, track };
 
   /* The fashion directory mounts itself: the light runs from the top of the page and dissolves into the wash. */
   const top = doc.querySelector('.fd-topbar'), mast = doc.querySelector('.masthead');

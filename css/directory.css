@@ -554,7 +554,9 @@ footer .sig{font-family:var(--font-script);font-size:1.7rem;color:var(--cobalt);
    button (top set by JS; flips above when it would clip the card's bottom) */
 .card .cm-pop{position:absolute;top:52px;right:12px;z-index:6;display:flex;flex-direction:column;
   gap:6px;align-items:stretch;background:var(--card-solid);border:1px solid var(--line);
-  border-radius:var(--r-sm);box-shadow:var(--shadow-sm);padding:8px;min-width:150px;max-width:calc(100% - 24px);}
+  border-radius:var(--r-sm);box-shadow:var(--shadow-sm);padding:8px;min-width:150px;max-width:calc(100% - 24px);
+  transform-origin:top right;animation:cmPopIn .18s cubic-bezier(.23,1,.32,1);}
+@keyframes cmPopIn{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
 .card .cm-pop[hidden]{display:none;}
 .card .cm-pop .shr,.card .cm-pop .maplink,.card .cm-pop .strip{margin:0;width:100%;justify-content:flex-start;
   text-align:left;font-size:.72rem;padding:7px 11px;}

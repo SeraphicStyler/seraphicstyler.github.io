@@ -33,7 +33,9 @@ html:has(.ss-bio) { scroll-behavior: smooth; }
 .bio :is(a,summary,button):focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:4px; }
 
 /* ---------- Hero: the homepage's own stage (css/celestial.css, js/celestial.js) ---------- */
-.ss-bio { --nav-h:0px; }
+.ss-bio .nav-inner { justify-content:center; }
+.ss-bio #hero.bio-hero { padding-bottom:0; }
+.ss-bio .bio > .bio-primary { margin:20px auto 12px; }
 .hero-stage > .bio-brand { position:absolute; left:50%; top:clamp(14px,3vh,28px); translate:-50% 0; display:inline-flex; flex-direction:column; align-items:center; gap:6px; text-decoration:none; z-index:2; }
 .bio-brand .lp-brand-mark { width:30px; height:30px; color:var(--accent); transition:transform 1.1s var(--silk); }
 .bio-brand:hover .lp-brand-mark { transform:translateY(-3px) rotate(-5deg); }
@@ -160,10 +162,8 @@ html.mono .bio-themes [data-theme-choice=mono]::after { opacity:1; transform:non
 
 /* ---------- Phone ---------- */
 @media (max-width:760px) {
-  .ss-bio .a11y-wrap { position:absolute; left:14px; top:14px; bottom:auto; flex-direction:row; gap:6px; animation:none; }
   .ss-bio .a11y-wrap .theme-fab { display:grid; place-items:center; }
-  .ss-bio .a11y-panel { top:calc(100% + 10px); bottom:auto; }
-  .ss-bio .ss-guide-launch { position:absolute; right:14px; top:14px; }
+  .ss-bio .ss-guide-launch { position:fixed; right:14px; top:14px; }
   .bio-films { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .ss-bio .chub { right:14px; bottom:14px; }
 }

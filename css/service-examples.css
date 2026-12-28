@@ -1,0 +1,57 @@
+#start, #styling-example { scroll-margin-top: 110px; }
+#start .sx-stories { --text-primary:#233a72; --accent:#34569f; --surface-solid:#fff; text-shadow:none; }
+html.dark #start .sx-stories { --text-primary:#f2f4ff; --accent:#b5caff; --surface-solid:#172443; }
+html.mono #start .sx-stories { --text-primary:#161616; --accent:#333; --surface-solid:#fff; }
+.sx {
+  --sx-ink:var(--text-primary);
+  --sx-wash:color-mix(in srgb,var(--accent) 9%,var(--surface-solid));
+  --sx-line:color-mix(in srgb,var(--sx-ink) 19%,transparent);
+  color:var(--sx-ink); text-align:start; font:400 16px/1.6 var(--font-body);
+  background:linear-gradient(125deg,var(--sx-wash),var(--surface-solid));
+  border:1px solid var(--sx-line); border-radius:24px;
+  padding:clamp(18px,3vw,34px); box-shadow:0 20px 50px -38px #29437c66;
+}
+.sx .sx-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:0 0 24px; }
+.sx-options button {
+  color:inherit; padding:10px 6px; min-height:46px; border:1px solid var(--sx-line);
+  background:transparent; border-radius:24px; cursor:pointer; font:500 15px/1.35 var(--font-body);
+}
+.sx-options button:hover { border-color:currentColor; }
+.sx-options button[aria-pressed=true] { background:var(--sx-ink); color:var(--surface-solid); }
+.sx :is(button,a,input):focus-visible { outline:2px solid var(--sx-ink); outline-offset:3px; }
+.sx-spread { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0,3fr); align-items:center; gap:clamp(18px,3vw,40px); }
+.sx-art { color:var(--accent); }
+.sx-art svg { width:100%; display:block; max-width:330px; margin:auto; }
+.sx-art text { fill:currentColor; stroke:none; font:500 16px var(--font-body); }
+.sx h3 { font:400 clamp(25px,2.5vw,34px)/1.22 var(--font-display); color:inherit; margin:0; letter-spacing:-.01em; text-transform:none; }
+.sx .sx-copy blockquote { padding:0; border:0; margin:12px 0 8px; font:500 18px/1.5 var(--font-body); color:inherit; }
+.sx p, .hero .sx p { margin:8px 0 14px; font:inherit; color:inherit; text-align:start; max-width:none; }
+.sx-price { border-top:1px solid var(--sx-line); padding-top:12px; font-size:15px; }
+.sx .sx-go { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; color:inherit; font:600 16px/1.4 var(--font-body); text-decoration:underline; text-underline-offset:5px; }
+#styling-example { max-width:920px; margin:48px auto; font-variant-numeric:tabular-nums; }
+.sx-studio .sx-spread { grid-template-columns:1fr 1fr; }
+.sx-studio .sx-options { margin-top:22px; }
+.sx-row,.sx-key { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; justify-content:space-between; }
+.sx-row b,.sx-row strong { font-size:18px; font-weight:550; }
+.sx-band { background:#aebfee; height:12px; border-radius:12px; overflow:hidden; margin:18px 0 8px; }
+.sx-band span { display:block; height:100%; background:#304e97; }
+.sx-key { font-size:15px; margin-bottom:24px; }
+.sx-key span::before { content:''; display:inline-block; height:10px; width:10px; border-radius:50%; background:#304e97; margin-inline-end:6px; }
+.sx-key span:last-child::before { background:#aebfee; }
+#sx-cost { width:100%; height:44px; cursor:pointer; accent-color:var(--accent); padding:0; margin:0; }
+.sx-receipt { border-radius:16px; padding:clamp(16px,2.4vw,28px); background:var(--surface-solid); border:1px solid var(--sx-line); }
+.sx-receipt .sx-row { padding:6px 0; }
+.sx-receipt .sx-row:last-of-type { border-top:1px solid var(--sx-line); margin-top:10px; padding-top:16px; }
+.sx-receipt .sx-row:last-of-type b { font-size:26px; }
+.sx-receipt p { margin:0; font-size:15px; }
+.sx-studio small { display:block; margin-top:18px; font-size:14px; }
+@media(prefers-reduced-motion:no-preference) {
+  html:not(.rm) .sx-band span { transition:width .55s cubic-bezier(.2,.7,.2,1); }
+  html:not(.rm) .sx-options button { transition:color .25s,background .25s; }
+}
+@media(max-width:760px) {
+  .sx .sx-spread { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .sx .sx-options { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:14px; }
+  .sx-art svg { height:145px; }
+  .sx-options button { font-size:14px; }
+}

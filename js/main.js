@@ -136,15 +136,9 @@
       });
     }
     /* The FAB's tooltip is built from translated text, so re-read it after a language swap. */
-    if (typeof window.SS_setLang === 'function') {
-      var _setLang = window.SS_setLang;
-      window.SS_setLang = function () {
-        var r = _setLang.apply(this, arguments);
-        var cur = window.SS_THEME.mode;
-        syncThemeFab(cur);
-        return r;
-      };
-    }
+    document.addEventListener('ss:lang', function () {
+      syncThemeFab(window.SS_THEME.mode);
+    });
     var storedTheme = window.SS_THEME.mode;
     setTheme(storedTheme);
 
@@ -261,10 +255,8 @@
         var cur = root.getAttribute('lang') || 'en';
         var next = (cur === 'vi') ? 'en' : 'vi';
         if (typeof window.SS_setLang === 'function') window.SS_setLang(next);
-        syncLangFab();
       });
-      var lsel = document.getElementById('langSelect');
-      if (lsel) lsel.addEventListener('change', syncLangFab);
+      document.addEventListener('ss:lang', syncLangFab);
       syncLangFab();
     }
 

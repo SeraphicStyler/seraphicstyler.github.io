@@ -692,7 +692,7 @@ INTL=international · ⚑ = listing needs re-verification`;
   el.qf.addEventListener('input', debounce(function () { quickFind(el.qf.value); }, 140));
 
   /* ---------- i18n live re-render ---------- */
-  window.addEventListener('ss:lang', function () {
+  document.addEventListener('ss:lang', function () {
     renderHist();
     if (lastResult && state === 'results') renderResults(lastResult);
     setState(state);

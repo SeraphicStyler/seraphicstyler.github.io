@@ -2,7 +2,7 @@
 :root {
  --space-1:.5rem; --space-2:.75rem; --space-3:1rem; --space-4:1.5rem;
  --space-5:2rem; --space-6:3rem; --space-7:5rem; --space-8:8rem;
- --ease-editorial:cubic-bezier(.22,1,.36,1);
+ --ease-editorial:cubic-bezier(.23,1,.32,1);
  --type-label:.8125rem; --type-body:1rem; --type-section:clamp(1.75rem,3vw,2.25rem);
  --type-display:clamp(2.625rem,5vw,4rem);
 }
@@ -51,7 +51,7 @@
 .ss-links .lp-proofgrid { gap:var(--space-4); }
 .ss-links .lp-sample { margin-top:var(--space-5); }
 .ss-links .lp-sample summary { min-height:44px; cursor:pointer; font:500 var(--type-body)/1.65 var(--font-body); padding-block:var(--space-2); }
-.ss-links .lp-verification-detail { padding-top:var(--space-4); animation:ss-detail-settle .5s var(--ease-editorial); }
+.ss-links .lp-verification-detail { padding-top:var(--space-4); animation:ss-detail-settle .22s var(--ease-editorial); }
 @keyframes ss-detail-settle { from { opacity:.6; transform:translateY(4px); } to { opacity:1; transform:none; } }
 .ss-home .ss-operational-details { margin:var(--space-6) auto; padding:var(--space-4); border-block:1px solid var(--surface-border); }
 .ss-home .ss-operational-details>summary { font:500 var(--type-body)/1.65 var(--font-body); color:var(--text-primary); min-height:44px; cursor:pointer; padding-block:var(--space-2); }
@@ -66,7 +66,7 @@
 .ss-links.lp-arrival-ready .lp-brand-mark path { animation-duration:.7s; }
 .ss-links.lp-arrival-ready :is(.lp-brand .brand-seraphic,.lp-brand .brand-styler,.lp-top .lp-eyebrow,.lp-top .lp-tag,.lp-top .lp-trust,.lp-top .lp-hero-cta,.lp-top .lp-proof,.lp-top .lp-startsmall) { animation-duration:.6s; }
 .ss-links :is(.border-gradient-top,.border-gradient-bottom) { animation:none; opacity:0; }
-.ss-links .lp-card { transition:transform .5s var(--ease-editorial),border-color .5s var(--ease-editorial); }
+.ss-links .lp-card { transition:transform .2s var(--ease-editorial),border-color .2s var(--ease-editorial); }
 .ss-service-comparison :is(.ss-styling-ledger,.ss-buying-section,.ss-work-section) { padding-block:var(--space-7); }
 .ss-service-comparison .ss-editorial-heading { margin-bottom:var(--space-6); }
 .ss-service-comparison :is(.ss-path-card,.ss-credit-note) { padding:var(--space-5); }

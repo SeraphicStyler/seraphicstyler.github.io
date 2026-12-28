@@ -94,13 +94,29 @@
     if (!dictionary || typeof source !== 'string') return null;
     var key = normalize(source);
     var translated = Object.prototype.hasOwnProperty.call(dictionary, key) && dictionary[key];
+    if ((typeof translated !== 'string' || !translated.trim()) && key.indexOf('Sài Gòn') >= 0) {
+      var altKey = key.replace(/Sài Gòn/g, 'Saigon');
+      translated = Object.prototype.hasOwnProperty.call(dictionary, altKey) && dictionary[altKey];
+    }
     if (typeof translated !== 'string' || !translated.trim()) {
       translated = null;
       var candidates = templates(dictionary);
+      var trimmed = source.trim();
       for (var i = 0; i < candidates.length; i++) {
         var candidate = candidates[i];
-        var match = candidate.regex.exec(source.trim());
+        var match = candidate.regex.exec(trimmed);
         if (!match) continue;
+        // Short generic templates (e.g. "In {x}.") must not swallow whole prose sentences.
+        if (candidate.weight < 12) {
+          var tooLong = false;
+          for (var j = 0; j < candidate.names.length; j++) {
+            var captured = (match[j + 1] || '').trim();
+            if (!captured || /[,;—]/.test(captured) || captured.length > 40 || captured.split(/\s+/).length > 4) {
+              tooLong = true; break;
+            }
+          }
+          if (tooLong) continue;
+        }
         var vars = Object.create(null);
         candidate.names.forEach(function (name, index) { vars[name] = match[index + 1]; });
         translated = interpolate(candidate.value.trim(), vars);
@@ -248,6 +264,11 @@
       dictionary = data;
       if (window.SS_I18N_DOM && window.SS_I18N_DOM.sourcePaint) window.SS_I18N_DOM.sourcePaint(data, locale);
       paint(document.documentElement);
+      if (data) {
+        notifying = true;
+        try { document.dispatchEvent(new CustomEvent('ss:lang', { detail: { lang: locale } })); }
+        finally { notifying = false; }
+      }
     });
     return api.ready;
   }
@@ -269,17 +290,21 @@
     document.dispatchEvent(new CustomEvent('ss:lang', { detail: { lang: code } }));
   }
   function setLanguage(code, persist) {
-    if (valid(code) !== code) persist = false;
+    var next = valid(code);
+    if (next !== code) persist = false;
     ++revision;
+    locale = next;
     dictionary = null;
+    // Start loading the site dictionary in parallel with any page engine.
+    load(next);
     paint(document.documentElement, true);
     if (waiter) waiter.resolve();
     var resolve, reject;
     var promise = new Promise(function (yes, no) { resolve = yes; reject = no; });
-    waiter = { resolve: resolve, reject: reject, code: valid(code), persist: persist };
+    waiter = { resolve: resolve, reject: reject, code: next, persist: persist };
     api.ready = promise;
     // The wrapper owns persistence, including locales unsupported by the engine.
-    try { (engine || standalone).call(window, valid(code), false); }
+    try { (engine || standalone).call(window, next, false); }
     catch (error) { waiter = null; reject(error); }
     return promise;
   }
@@ -301,6 +326,15 @@
   document.addEventListener('ss:lang', onLanguage);
   window.addEventListener('ss:lang', function (event) { if (event.target === window) onLanguage(event); });
   var observer = new MutationObserver(function (records) {
+    if (window.__SS_VC_WRITING) {
+      records.forEach(function (record) {
+        if (record.type === 'characterData') {
+          var written = lastWritten.get(record.target);
+          if (written) written['#text'] = record.target.nodeValue;
+        }
+      });
+      return;
+    }
     var subtrees = new Set();
     var fields = [];
     records.forEach(function (record) {
@@ -363,6 +397,8 @@
         selects = [select];
       }
       Array.prototype.forEach.call(selects, function (sel) {
+        var row = sel.closest && sel.closest('[data-row="lang"]');
+        if (row) row.hidden = false;
         sel.replaceChildren();
         sel.hidden = false;
         languages.forEach(function (lang) {

@@ -762,13 +762,41 @@
     if (DESK.matches) { tabLabel(); tab.hidden = false; } else { tab.hidden = true; }
   });
 
-  var toastTimer = null;
+  var toastTimer = null, toastHideTimer = null, toastRemaining = 0, toastStart = 0;
   function hideToast() {
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastTimer = null;
+    toastRemaining = 0;
     toast.classList.remove('show');
-    setTimeout(function () { toast.hidden = true; }, 260);
+    toastHideTimer = setTimeout(function () {
+      toastHideTimer = null;
+      if (!toast.classList.contains('show')) toast.hidden = true;
+    }, 260);
   }
+  function scheduleToast(ms) {
+    clearTimeout(toastTimer);
+    toastRemaining = ms;
+    if (document.hidden) return;
+    toastStart = Date.now();
+    toastTimer = setTimeout(hideToast, ms);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (toast.hidden) return;
+    if (document.hidden) {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+        toastRemaining = Math.max(0, toastRemaining - (Date.now() - toastStart));
+      }
+    } else if (toastRemaining > 0 && !toastTimer) {
+      scheduleToast(toastRemaining);
+    }
+  });
   /* with an undoFn the toast turns interactive and lingers long enough to hit */
   function showToast(msg, undoFn) {
+    clearTimeout(toastHideTimer);
+    toastHideTimer = null;
     toast.textContent = msg;
     if (undoFn) {
       var u = document.createElement('button');
@@ -780,8 +808,7 @@
     toast.classList.toggle('act', !!undoFn);
     toast.hidden = false;
     requestAnimationFrame(function () { toast.classList.add('show'); });
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, undoFn ? 6000 : BK.TOAST_MS);
+    scheduleToast(undoFn ? 6000 : BK.TOAST_MS);
   }
 
   /* ---------- panel events ---------- */
@@ -903,24 +930,35 @@
     close();
   });
 
-  /* mobile sheet: drag the handle (or header) down to dismiss */
-  var swY = null;
+  /* mobile sheet: drag the handle (or header) down to dismiss (distance or flick velocity > 0.11) */
+  var swY = null, swT = 0;
   panel.addEventListener('touchstart', function (e) {
     if (DESK.matches) return;
+    if (e.touches.length > 1) { swY = null; panel.style.transition = ''; panel.style.transform = ''; return; }
     if (!e.target.closest('.bk-grab') && !e.target.closest('.bk-head')) return;
-    swY = e.touches[0].clientY;
+    swY = e.touches[0].clientY; swT = performance.now();
   }, { passive: true });
   panel.addEventListener('touchmove', function (e) {
     if (swY == null) return;
+    if (e.touches.length > 1) { swY = null; panel.style.transition = ''; panel.style.transform = ''; return; }
     var dy = e.touches[0].clientY - swY;
-    if (dy > 0) { panel.style.transition = 'none'; panel.style.transform = 'translateY(' + dy + 'px)'; }
+    panel.style.transition = 'none';
+    if (dy > 0) { panel.style.transform = 'translateY(' + dy + 'px)'; }
+    else { panel.style.transform = 'translateY(' + Math.max(-18, dy * 0.16) + 'px)'; }
   }, { passive: true });
   panel.addEventListener('touchend', function (e) {
     if (swY == null) return;
     var dy = e.changedTouches[0].clientY - swY;
+    var dt = Math.max(1, performance.now() - swT);
+    var vel = dy / dt;
     panel.style.transition = ''; panel.style.transform = '';
-    if (dy > 90) close();
+    if (dy > 90 || (dy > 24 && vel > 0.11)) close();
     swY = null;
+  });
+  panel.addEventListener('touchcancel', function () {
+    swY = null;
+    panel.style.transition = '';
+    panel.style.transform = '';
   });
 
   /* ---------- boot ---------- */

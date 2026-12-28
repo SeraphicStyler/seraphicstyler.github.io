@@ -321,6 +321,8 @@
     if (e.target.closest && e.target.closest('.pg-cta')) {
       var quiz = document.getElementById('estQuiz');
       if (!quiz) return;
+      var fold = quiz.closest('details');
+      if (fold) fold.open = true;
       quiz.scrollIntoView({ behavior: rm() ? 'auto' : 'smooth', block: 'start' });
       var head = quiz.querySelector('.quiz-q');
       if (head) {
@@ -339,22 +341,35 @@
   });
 
   /* Swipe */
-  var px = 0, py = 0, tracking = false, swiped = false;
+  var px = 0, py = 0, tracking = false, swiped = false, captured = false, activePointerId = null;
   mount.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || tracking) return;
     if (!e.target.closest || !e.target.closest('.pg-viewport')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    px = e.clientX; py = e.clientY; tracking = true; swiped = false;
+    px = e.clientX; py = e.clientY; tracking = true; swiped = false; captured = false; activePointerId = e.pointerId;
+  });
+  mount.addEventListener('pointermove', function (e) {
+    if (!tracking || e.pointerId !== activePointerId || captured) return;
+    var dx = e.clientX - px, dy = e.clientY - py;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      captured = true;
+      if (mount.setPointerCapture) { try { mount.setPointerCapture(e.pointerId); } catch (_) {} }
+    }
   });
   mount.addEventListener('pointerup', function (e) {
-    if (!tracking) return;
-    tracking = false;
+    if (!tracking || e.pointerId !== activePointerId) return;
+    tracking = false; activePointerId = null;
+    if (captured && mount.releasePointerCapture) { try { mount.releasePointerCapture(e.pointerId); } catch (_) {} }
+    captured = false;
     var dx = e.clientX - px, dy = e.clientY - py;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       swiped = true;
       goTo(state.idx + (dx < 0 ? 1 : -1));
     }
   });
-  mount.addEventListener('pointercancel', function () { tracking = false; });
+  mount.addEventListener('pointercancel', function (e) {
+    if (e.pointerId === activePointerId) { tracking = false; captured = false; activePointerId = null; }
+  });
   mount.addEventListener('click', function (e) {
     if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); }
   }, true);

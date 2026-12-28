@@ -221,7 +221,7 @@ function SS_fmtRate(v) {
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     var exact = { 'Europe/London': 'GBP', 'Europe/Belfast': 'GBP', 'Asia/Singapore': 'SGD', 'Asia/Hong_Kong': 'HKD', 'Asia/Tokyo': 'JPY', 'Asia/Seoul': 'KRW',
       'Asia/Shanghai': 'CNY', 'Asia/Chongqing': 'CNY', 'Asia/Harbin': 'CNY', 'Asia/Urumqi': 'CNY', 'Asia/Bangkok': 'THB', 'Asia/Dubai': 'AED',
-      'Asia/Riyadh': 'SAR', 'Asia/Bahrain': 'BHD', 'Asia/Kolkata': 'INR', 'Asia/Calcutta': 'INR', 'Asia/Ho_Chi_Minh': 'VND', 'Asia/Sài Gòn': 'VND',
+      'Asia/Riyadh': 'SAR', 'Asia/Bahrain': 'BHD', 'Asia/Kolkata': 'INR', 'Asia/Calcutta': 'INR', 'Asia/Ho_Chi_Minh': 'VND', 'Asia/Saigon': 'VND',
       'Pacific/Auckland': 'NZD', 'Europe/Zurich': 'CHF', 'Europe/Stockholm': 'SEK', 'Europe/Oslo': 'NOK', 'Europe/Copenhagen': 'DKK', 'Europe/Warsaw': 'PLN', 'Europe/Prague': 'CZK',
       'Asia/Taipei': 'TWD', 'Asia/Kuala_Lumpur': 'MYR', 'Asia/Manila': 'PHP', 'Asia/Jakarta': 'IDR', 'America/Mexico_City': 'MXN', 'America/Sao_Paulo': 'BRL', 'Africa/Johannesburg': 'ZAR' };
     var code = exact[tz] || (/^Australia\//.test(tz) ? 'AUD' : EURO_TZ.test(tz) ? 'EUR'
@@ -458,6 +458,7 @@ function SS_fmtRate(v) {
     lIn.addEventListener('input', function () {
       var note = row.querySelector('.item-note');
       if (note) { note.hidden = true; delete row.dataset.asked; }
+      refreshShare();
       save();
     });
     /* One tap on "850,000₫" or "$850" rewrites the field so there is nothing left to guess. */
@@ -771,7 +772,7 @@ function SS_fmtRate(v) {
     if (el.weight.value !== want) el.weight.value = want;
   }
 
-  function recalc() { recalcCore(); if (isPage) renderPage(); }
+  function recalc() { recalcCore(); if (isPage) renderPage(); refreshShare(); }
   function recalcCore() {
     fitParcel();
     var c = compute();
@@ -993,6 +994,7 @@ function SS_fmtRate(v) {
       var span = function (vLo, vHi, sLo, sHi) { return rng(fmtVnd(vLo), fmtVnd(vHi)) + (f && f.dual ? ' (≈ ' + rng(f.F(sLo), f.F(sHi)) + ')' : ''); };
       var pick = function (sel) { return sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].textContent.trim() : ''; };
       var out = ['Estimate from seraphicstyler.com/estimate', ''];
+      if (lastLink) out.push('Preview link: ' + lastLink, '');
       if (c.nItems) {
         out.push('Pieces (' + c.nItems + ')');
         rows.forEach(function (r, i) {
@@ -1258,25 +1260,82 @@ function SS_fmtRate(v) {
   function loadPreview(id) {
     if (el.previewNote) { el.previewNote.style.display = 'block'; el.previewNote.textContent = t('est.preview.loading', 'Loading your preview…'); }
     fetch(API + '/v1/estimate-link/' + encodeURIComponent(id))
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j || !j.ok || !j.estimate) throw new Error('gone');
-        preview = j.estimate; restore(preview); recalc(); fillPreviewRates();
-        if (el.previewNote) el.previewNote.textContent = t('est.preview.note', 'A preview prepared for you by Seraphic Styler — the exact inputs and the rate quoted. It expires ') + fmtWhen(preview.expiresAt) + '.';
+      .then(function (r) {
+        if (r.status === 404 || r.status === 410) throw new Error('gone');
+        if (!r.ok) throw new Error('offline');
+        return r.json();
       })
-      .catch(function () {
+      .then(function (j) {
+        if (!j || !j.ok || !j.estimate) throw new Error('offline');
+        preview = j.estimate; restore(preview); recalc(); fillPreviewRates();
+        if (el.previewNote) el.previewNote.textContent = t('est.preview.note', 'Shared estimate using the original exchange rate. This link expires') + ' ' + fmtWhen(preview.expiresAt) + '.';
+      })
+      .catch(function (err) {
         preview=null;
-        if (el.previewNote) el.previewNote.textContent = t('est.preview.gone', 'This preview link has expired — links live 24 hours. Ask for a fresh one, or build your own estimate below.');
+        if (err.message !== 'gone') {
+          if (el.previewNote) el.previewNote.textContent = 'We couldn’t load this preview. Check your connection and refresh the page.';
+          loadFx(); recalc(); return;
+        }
+        if (el.previewNote) el.previewNote.textContent = t('est.preview.gone', 'This link has expired or is unavailable. Ask for a new link or enter your own prices.');
         loadFx(); recalc();
       });
   }
-  var lastLink = '';
-  function copyLastLink() {
+  var lastLink = '', sharedState = '', shareRequest;
+  function renderShareUrl(url) {
+    if (!el.shareUrl) return;
+    el.shareUrl.href = url;
+    el.shareUrl.textContent = '';
+    var m = /^(https?:\/\/[^/]+)(\/estimate\?e=)([a-z2-9]+)$/i.exec(url);
+    if (m) {
+      var path = document.createElement('span');
+      path.className = 'share-path';
+      var code = document.createElement('span');
+      code.className = 'share-code';
+      code.textContent = m[3];
+      path.append(document.createTextNode(m[2]), code);
+      el.shareUrl.append(
+        document.createTextNode(m[1]),
+        document.createElement('wbr'),
+        path
+      );
+    } else {
+      el.shareUrl.textContent = url;
+    }
+  }
+  function refreshShare() {
+    if (!sharedState || sharedState === JSON.stringify(snapshot())) return;
+    if (shareRequest) shareRequest.abort();
+    shareRequest = null;
+    sharedState = lastLink = '';
+    if (el.previewLink) el.previewLink.disabled = false;
+    if (el.shareCard) el.shareCard.classList.remove('is-made');
+    if (el.shareRow) el.shareRow.hidden = true;
+    if (el.shareUrl) { el.shareUrl.removeAttribute('href'); el.shareUrl.textContent = ''; }
+    if (el.previewMsg) el.previewMsg.style.display = 'none';
+  }
+  async function copyLastLink() {
     if (!lastLink || !el.shareCopy) return;
-    var done = function () { el.shareCopy.textContent = t('est.share.copied', 'Copied'); el.shareCopy.classList.add('is-done'); };
-    if (navigator.clipboard) navigator.clipboard.writeText(lastLink).then(done, done); else done();
+    var link = lastLink;
+    try {
+      await navigator.clipboard.writeText(link);
+      if (link !== lastLink) return;
+      el.shareCopy.textContent = t('est.share.copied', 'Copied');
+      el.shareCopy.classList.add('is-done');
+    } catch (err) {
+      if (link !== lastLink) return;
+      window.getSelection().selectAllChildren(el.shareUrl);
+      el.previewMsg.textContent = 'The link is selected. Use Copy on your device, or press Ctrl+C or Command+C. ' + el.previewMsg.dataset.expiry;
+    }
   }
   function makePreviewLink() {
+    if (shareRequest) return;
+    var invalid = el.lineItems.querySelector('.item-price[aria-invalid="true"]');
+    if (invalid) {
+      el.previewMsg.style.display = 'block';
+      el.previewMsg.textContent = t('est.check', 'Check the highlighted price before sharing.');
+      invalid.focus();
+      return;
+    }
     if(!Number.isFinite(chargeRate(curCode()))){el.previewMsg.textContent=t('estimate.unavailable','Conversion unavailable');el.previewMsg.style.display='block';return;}
     var snap = snapshot();
     if (!el.previewMsg) return;
@@ -1287,22 +1346,34 @@ function SS_fmtRate(v) {
     }
     el.previewMsg.style.display = 'block';
     el.previewMsg.textContent = t('est.preview.making', 'Creating the link…');
-    fetch(API + '/v1/estimate-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(snap) })
+    var request = shareRequest = new AbortController();
+    var timer = setTimeout(function () { request.abort(); }, 15000);
+    el.previewLink.disabled = true;
+    sharedState = JSON.stringify(snap);
+    fetch(API + '/v1/estimate-link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: sharedState, signal: request.signal })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j || !j.ok || !j.url) throw new Error((j && j.error && j.error.message) || 'failed');
+        if (request !== shareRequest) return;
+        if (!j || !j.ok || !/^https:\/\/www\.seraphicstyler\.com\/estimate\?e=[a-z2-9]{7}$/.test(j.url) || !Number.isFinite(Date.parse(j.expiresAt))) throw new Error((j && j.error && j.error.message) || '');
         lastLink = j.url;
-        if (navigator.clipboard) navigator.clipboard.writeText(j.url).catch(function () {});
         if (el.shareRow && el.shareUrl) {
-          el.shareUrl.innerHTML = esc(j.url.replace(/e=[a-z2-9]+$/, 'e=')) + '<b>' + esc(j.id) + '</b>';
+          renderShareUrl(lastLink);
           el.shareRow.hidden = false;
           if (el.shareCard) el.shareCard.classList.add('is-made');
-          if (el.shareCopy) { el.shareCopy.textContent = t('est.share.copied', 'Copied'); el.shareCopy.classList.add('is-done'); }
+          el.shareCopy.textContent = t('est.share.copy', 'Copy');
+          el.shareCopy.classList.remove('is-done');
+          el.shareCopy.focus({preventScroll:true});
         }
-        el.previewMsg.textContent = t('est.preview.until', 'Opens with these exact inputs and rate until ') + fmtWhen(j.expiresAt) + '.';
+        el.previewMsg.textContent = el.previewMsg.dataset.expiry = t('est.preview.until', 'Link expires') + ' ' + fmtWhen(j.expiresAt) + '.';
       })
       .catch(function (e) {
-        el.previewMsg.textContent = t('est.preview.fail', 'Could not create the link — ') + (e && e.message ? e.message : '') + ' ' + t('est.preview.retry', 'Try again in a moment.');
+        if (request !== shareRequest) return;
+        sharedState = '';
+        el.previewMsg.textContent = t('est.preview.fail', 'Could not create the link.') + ' ' + t('est.preview.retry', 'Check your connection and try again.');
+      })
+      .finally(function () {
+        clearTimeout(timer);
+        if (request === shareRequest) { shareRequest = null; el.previewLink.disabled = false; }
       });
   }
 

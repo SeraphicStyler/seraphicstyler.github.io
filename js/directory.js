@@ -852,17 +852,30 @@ const sheetCtl=(function(){
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
   });
-  /* drag-down to dismiss */
+  /* drag-down to dismiss (distance or flick velocity > 0.11, damped upward pull) */
   const grab=document.getElementById("sheetgrab");
-  grab.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;curY=0;},{passive:true});
+  let startT=0;
+  grab.addEventListener("touchstart",e=>{
+    if(e.touches.length>1){startY=null;sheet.style.transition="";sheet.style.transform="";return;}
+    startY=e.touches[0].clientY;startT=performance.now();curY=0;
+  },{passive:true});
   grab.addEventListener("touchmove",e=>{
     if(startY==null)return;
-    curY=Math.max(0,e.touches[0].clientY-startY);
-    sheet.style.transform=`translateY(${curY}px)`;
+    if(e.touches.length>1){startY=null;sheet.style.transition="";sheet.style.transform="";return;}
+    const dy=e.touches[0].clientY-startY;
+    curY=dy;
+    sheet.style.transition="none";
+    sheet.style.transform=dy>=0?`translateY(${dy}px)`:`translateY(${Math.max(-16,dy*0.16)}px)`;
   },{passive:true});
   grab.addEventListener("touchend",()=>{
-    sheet.style.transform="";
-    if(curY>70)close();
+    if(startY==null)return;
+    const dt=Math.max(1,performance.now()-startT),vel=curY/dt;
+    sheet.style.transition="";sheet.style.transform="";
+    if(curY>70||(curY>24&&vel>0.11))close();
+    startY=null;
+  });
+  grab.addEventListener("touchcancel",()=>{
+    sheet.style.transition="";sheet.style.transform="";
     startY=null;
   });
   return{open,close};

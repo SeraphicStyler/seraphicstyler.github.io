@@ -111,7 +111,138 @@ html.dark .sb-film, [data-theme=dark] .sb-film { opacity: .72; }
 /* ---- The directory: the same orb at the top of the wash, then the page she already loves ---- */
 .fd-sky { position: relative; }
 .fd-sky > .ss-beacon { border-radius: 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 80px), transparent); mask-image: linear-gradient(#000 calc(100% - 80px), transparent); }
-.ss-beacon[data-kind=menu] { --sb-d: min(490px, 42vw); }
+.ss-beacon[data-kind=menu] {
+  --sb-arc-hi: rgba(84, 106, 176, .42);
+  --sb-arc-tint: rgba(168, 140, 214, .48);
+  --sb-mood-a: rgba(128, 158, 232, .22);
+  --sb-mood-b: rgba(208, 186, 240, .2);
+  background:
+    radial-gradient(68% 72% at 18% 48%, rgba(212, 224, 255, .44), transparent 72%),
+    radial-gradient(56% 58% at 92% 10%, rgba(232, 214, 248, .38), transparent 68%),
+    radial-gradient(48% 52% at 82% 94%, rgba(252, 230, 238, .28), transparent 66%),
+    linear-gradient(155deg, #fdfcff 0%, #f6f4fc 48%, #eef2fb 100%);
+}
+html.dark .ss-beacon[data-kind=menu], [data-theme=dark] .ss-beacon[data-kind=menu] {
+  --sb-arc-hi: rgba(206, 218, 255, .34);
+  --sb-arc-tint: rgba(196, 170, 242, .38);
+  --sb-mood-a: rgba(68, 104, 218, .34);
+  --sb-mood-b: rgba(146, 110, 216, .24);
+  background:
+    radial-gradient(66% 74% at 18% 50%, rgba(36, 56, 142, .56), transparent 72%),
+    radial-gradient(54% 56% at 92% 8%, rgba(108, 72, 168, .32), transparent 68%),
+    radial-gradient(46% 52% at 80% 96%, rgba(44, 72, 156, .28), transparent 68%),
+    linear-gradient(155deg, #0d1230 0%, #12173c 52%, #0b0e26 100%);
+}
+.ss-beacon[data-kind=menu][data-mood=sourcing] { --sb-mood-a: rgba(110, 154, 242, .32); --sb-mood-b: rgba(186, 218, 255, .24); }
+.ss-beacon[data-kind=menu][data-mood=trace] { --sb-mood-a: rgba(196, 146, 214, .28); --sb-mood-b: rgba(246, 198, 224, .24); }
+.ss-beacon[data-kind=menu][data-mood=styling] { --sb-mood-a: rgba(162, 140, 232, .3); --sb-mood-b: rgba(210, 196, 250, .24); }
+.ss-beacon[data-kind=menu][data-mood=boutiques] { --sb-mood-a: rgba(214, 186, 166, .24); --sb-mood-b: rgba(138, 160, 226, .24); }
+html.dark .ss-beacon[data-kind=menu][data-mood=sourcing] { --sb-mood-a: rgba(66, 122, 238, .42); --sb-mood-b: rgba(112, 174, 255, .24); }
+html.dark .ss-beacon[data-kind=menu][data-mood=trace] { --sb-mood-a: rgba(164, 96, 188, .38); --sb-mood-b: rgba(214, 134, 182, .22); }
+html.dark .ss-beacon[data-kind=menu][data-mood=styling] { --sb-mood-a: rgba(118, 92, 214, .42); --sb-mood-b: rgba(168, 142, 240, .24); }
+html.dark .ss-beacon[data-kind=menu][data-mood=boutiques] { --sb-mood-a: rgba(176, 140, 120, .3); --sb-mood-b: rgba(74, 108, 212, .3); }
+
+/* Silk prism veils: slow gossamer ribbons replacing rimmed bokeh discs */
+.sb-veil { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+.sb-veil-a {
+  inset: -28% -18%;
+  background: linear-gradient(118deg,
+    transparent 18%,
+    rgba(196, 214, 255, .32) 34%,
+    rgba(255, 222, 240, .28) 44%,
+    rgba(255, 255, 255, .48) 50%,
+    rgba(204, 232, 255, .3) 58%,
+    rgba(218, 200, 246, .26) 68%,
+    transparent 82%);
+  filter: blur(42px);
+  animation: sb-veil-a 28s ease-in-out infinite alternate;
+}
+.sb-veil-b {
+  inset: -24% -22%;
+  background: linear-gradient(62deg,
+    transparent 24%,
+    rgba(212, 198, 244, .26) 40%,
+    rgba(255, 236, 216, .2) 52%,
+    rgba(182, 212, 252, .28) 64%,
+    transparent 78%);
+  filter: blur(52px);
+  animation: sb-veil-b 36s ease-in-out -11s infinite alternate;
+}
+.sb-veil-mood {
+  left: 18%; top: 50%; width: 58%; height: 92%; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--sb-mood-a), var(--sb-mood-b) 52%, transparent 100%);
+  filter: blur(56px); opacity: .72;
+  transition: opacity .55s var(--sb-ease), transform .8s var(--sb-ease);
+}
+.ss-beacon[data-kind=menu][data-mood] .sb-veil-mood { opacity: 1; transform: scale(1.06); }
+html.dark .sb-veil-a, [data-theme=dark] .sb-veil-a {
+  background: linear-gradient(118deg,
+    transparent 18%,
+    rgba(92, 132, 242, .24) 35%,
+    rgba(196, 134, 206, .18) 45%,
+    rgba(220, 232, 255, .2) 51%,
+    rgba(116, 186, 246, .18) 60%,
+    rgba(156, 124, 224, .18) 69%,
+    transparent 82%);
+  mix-blend-mode: screen;
+}
+html.dark .sb-veil-b, [data-theme=dark] .sb-veil-b {
+  background: linear-gradient(62deg,
+    transparent 24%,
+    rgba(136, 108, 218, .2) 42%,
+    rgba(222, 178, 152, .12) 54%,
+    rgba(88, 146, 242, .2) 66%,
+    transparent 80%);
+  mix-blend-mode: screen;
+}
+html.dark .sb-veil-mood, [data-theme=dark] .sb-veil-mood { mix-blend-mode: screen; }
+
+/* Inertial cursor-following ambient light */
+.sb-cursor {
+  position: absolute; inset: 0; display: block; pointer-events: none;
+  opacity: var(--pa, 0);
+  background: radial-gradient(480px circle at var(--px, 36%) var(--py, 48%), rgba(255, 255, 255, .52), rgba(202, 218, 255, .22) 42%, transparent 72%);
+  will-change: opacity;
+}
+html.dark .sb-cursor, [data-theme=dark] .sb-cursor {
+  background: radial-gradient(520px circle at var(--px, 36%) var(--py, 48%), rgba(164, 188, 255, .18), rgba(196, 166, 246, .08) 44%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+/* Fine architectural orbital hairlines */
+.sb-arcs { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.sb-arc, .sb-arc-glint { fill: none; vector-effect: non-scaling-stroke; }
+.sb-arc { stroke-width: .75; stroke-dasharray: 1000; animation: sb-draw 2s cubic-bezier(.32, 0, .2, 1) backwards; }
+.sb-arc-2 { animation-delay: .18s; }
+.sb-arc-glint {
+  stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 28 972; opacity: .88;
+  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #c4d4ff);
+  animation: sb-orbit 22s linear infinite;
+}
+.sb-meridian { stroke-width: .75; vector-effect: non-scaling-stroke; opacity: .55; }
+
+/* Delicate micro-stardust (pinpoints + razor-thin 4-point glints, no bokeh discs) */
+.sb-dust { position: absolute; inset: 0; pointer-events: none; }
+.sb-dot, .sb-star {
+  position: absolute; left: var(--x); top: var(--y); width: var(--d); height: var(--d);
+  translate: -50% -50%; display: block; opacity: var(--o);
+  animation: sb-star-pulse var(--t) ease-in-out var(--dl) infinite;
+  will-change: opacity, transform;
+}
+.sb-dot { border-radius: 50%; background: rgba(98, 122, 198, .72); box-shadow: 0 0 6px rgba(178, 196, 255, .85); }
+.sb-star {
+  background: linear-gradient(135deg, #fff, #9fb4f0);
+  clip-path: polygon(50% 0%, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0% 50%, 44% 44%);
+  filter: drop-shadow(0 0 4px rgba(154, 174, 240, .75));
+}
+html.dark .sb-dot, [data-theme=dark] .sb-dot { background: #eef2ff; box-shadow: 0 0 6px rgba(210, 224, 255, .95); }
+html.dark .sb-star, [data-theme=dark] .sb-star { background: #fff; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #b6c8ff); }
+.ss-beacon[data-kind=menu] .sb-grain { opacity: .16; }
+html.dark .ss-beacon[data-kind=menu] .sb-grain, [data-theme=dark] .ss-beacon[data-kind=menu] .sb-grain { opacity: .2; }
+
+@keyframes sb-veil-a { from { transform: translate3d(-4%, -2%, 0) rotate(-2deg) scale(1.02); } to { transform: translate3d(5%, 3%, 0) rotate(2deg) scale(1.06); } }
+@keyframes sb-veil-b { from { transform: translate3d(4%, 2%, 0) rotate(2deg) scale(1.04); } to { transform: translate3d(-4%, -3%, 0) rotate(-1.5deg) scale(1); } }
+@keyframes sb-star-pulse { 0%, 100% { opacity: var(--o); transform: scale(1); } 50% { opacity: calc(var(--o) * .22); transform: scale(.78); } }
 .ss-beacon[data-kind=head] { --sb-d: min(800px, 136vw); } /* the ring flanks the words and never crosses them */
 /* Only the ring's arcs show here, so its inner rim is dropped: it would read as two vertical bars. */
 .ss-beacon[data-kind=head] .sb-orb::after { display: none; }
@@ -169,7 +300,8 @@ html:not(.mono):not(.hc) .fd-beacon .masthead .lede { color: #fff; text-shadow: 
   .sb-bokeh i:nth-child(n+7) { display: none; }
   .ss-beacon[data-kind=head] .sb-bokeh i:nth-child(n+3), .ss-beacon[data-kind=menu] .sb-bokeh i:nth-child(2) { display: none; } /* on phones the light stays clear of the words */
   .fd-beacon .sb-orbit { display: none; }
-  .ss-beacon[data-kind=menu] { --sb-d: min(350px, 88vw); }
+  .ss-beacon[data-kind=menu] .sb-meridian { display: none; }
+  .ss-beacon[data-kind=menu] .sb-arcs { opacity: .6; }
   .fd-beacon .masthead { padding: 34px 0 84px; }
 }
 

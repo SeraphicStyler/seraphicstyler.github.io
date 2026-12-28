@@ -44,7 +44,7 @@
    document.querySelector('#estQuiz').setAttribute('aria-label',window.SS_T('est.h2','Get your price'));
    document.querySelectorAll('#lineItems input').forEach(input=>{
      const isPrice=input.classList.contains('item-price');
-     const text=isPrice?c.price.split(' · ')[0]:c.link;
+     const text=isPrice?c.price:c.link+' ('+c.optional.toLocaleLowerCase()+')';
      const fieldLabel=document.querySelector('label[for="'+input.id+'"]');if(fieldLabel)fieldLabel.textContent=text;
      input.setAttribute('aria-label',text);input.placeholder=isPrice?'850,000':(input.closest('.line-item')?.dataset.brand?'https:// · '+input.closest('.line-item').dataset.brand:'https://');
    });

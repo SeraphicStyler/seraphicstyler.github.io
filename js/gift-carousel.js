@@ -181,21 +181,34 @@
   });
 
   /* Swipe — pointer events; touch-action:pan-y keeps vertical scroll native. */
-  var px = 0, py = 0, tracking = false, swiped = false;
+  var px = 0, py = 0, tracking = false, swiped = false, captured = false, activePointerId = null;
   viewport.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || tracking) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    px = e.clientX; py = e.clientY; tracking = true; swiped = false;
+    px = e.clientX; py = e.clientY; tracking = true; swiped = false; captured = false; activePointerId = e.pointerId;
+  });
+  viewport.addEventListener('pointermove', function (e) {
+    if (!tracking || e.pointerId !== activePointerId || captured) return;
+    var dx = e.clientX - px, dy = e.clientY - py;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      captured = true;
+      if (viewport.setPointerCapture) { try { viewport.setPointerCapture(e.pointerId); } catch (_) {} }
+    }
   });
   viewport.addEventListener('pointerup', function (e) {
-    if (!tracking) return;
-    tracking = false;
+    if (!tracking || e.pointerId !== activePointerId) return;
+    tracking = false; activePointerId = null;
+    if (captured && viewport.releasePointerCapture) { try { viewport.releasePointerCapture(e.pointerId); } catch (_) {} }
+    captured = false;
     var dx = e.clientX - px, dy = e.clientY - py;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
       swiped = true;
       goTo(active + (dx < 0 ? 1 : -1));
     }
   });
-  viewport.addEventListener('pointercancel', function () { tracking = false; });
+  viewport.addEventListener('pointercancel', function (e) {
+    if (e.pointerId === activePointerId) { tracking = false; captured = false; activePointerId = null; }
+  });
   viewport.addEventListener('click', function (e) {
     if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); }
   }, true);

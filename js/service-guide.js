@@ -51,7 +51,15 @@
     dialog.prepend(sky);
     fly = beacon.flutter(sky, {count:6, tight:.92, active:() => dialog.open});
     dialog.querySelector('.ss-menu-brand').append(beacon.orbit());
-    beacon.light(dialog.querySelector('[data-explore] nav'), '.ss-door', true);
+    const doorNav = dialog.querySelector('[data-explore] nav');
+    beacon.light(doorNav, '.ss-door', false);
+    if (beacon.track) beacon.track(dialog, sky);
+    const setMood = e => { const d = e.target.closest('.ss-door'); if (d && d.dataset.door) sky.dataset.mood = d.dataset.door; };
+    const clearMood = () => { delete sky.dataset.mood; };
+    doorNav.addEventListener('pointerover', setMood);
+    doorNav.addEventListener('pointerleave', clearMood);
+    doorNav.addEventListener('focusin', setMood);
+    doorNav.addEventListener('focusout', e => { if (!doorNav.contains(e.relatedTarget)) clearMood(); });
     scroller.addEventListener('scroll', aimSky, {passive:true});
     addEventListener('resize', () => { if (dialog.open) aimSky(); }, {passive:true});
   }
@@ -122,7 +130,7 @@
     clearTimeout(closeTimer); closing = false; dialog.classList.remove('is-closing'); destination = null;
     if (!dialog.open) { previousFocus = document.activeElement; dialog.showModal(); }
     document.documentElement.classList.add('ss-menu-open'); launcher.setAttribute('aria-expanded', 'true');
-    input.value = ''; render(); scroller.scrollTop = 0; aimSky();
+    input.value = ''; render(); scroller.scrollTop = 0; if (sky) delete sky.dataset.mood; aimSky();
     if (matchMedia('(pointer:fine)').matches) input.focus({preventScroll:true}); else dialog.querySelector('[data-close]').focus({preventScroll:true});
   }
   function close(target) {

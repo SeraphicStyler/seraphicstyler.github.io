@@ -541,11 +541,11 @@ html.dark .brand-seraphic { color: var(--text-primary); }
 .nav-links-r { order: 3; flex: 1 1 0; min-width: 0; justify-content: flex-start; }
 .nav-links a {
   position: relative; font-family: var(--font-brand); font-weight: 400; font-size: 0.74rem; letter-spacing: 0.13em;
-  text-transform: uppercase; padding: 0.5rem 0.5rem; color: var(--text-secondary); white-space: nowrap; transition: color 0.3s ease;
+  text-transform: uppercase; padding: 0.5rem 0.5rem; color: var(--text-secondary); white-space: nowrap; transition: color 0.15s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .nav-links a::after {
   content: ''; position: absolute; left: 0.45rem; right: 0.45rem; bottom: 0.3rem; height: 1px;
-  background: var(--accent-deep); transform: scaleX(0); transform-origin: center; transition: transform 0.4s ease;
+  background: var(--accent-deep); transform: scaleX(0); transform-origin: center; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 }
 /* Ten links either side of a centred wordmark run out of room below ~1500px:
    tighten the gaps and the per-link padding rather than clipping the ends. */
@@ -553,15 +553,22 @@ html.dark .brand-seraphic { color: var(--text-primary); }
   .nav-links { gap: clamp(0.5rem, 0.15rem + 0.55vw, 1rem); }
   .nav-links a { padding: 0.5rem 0.28rem; letter-spacing: 0.1em; }
 }
-.nav-links a:hover { color: var(--text-primary); }
-.nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover { color: var(--text-primary); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+}
+.nav-links a.active::after { transform: scaleX(1); }
 .nav-links a.active { color: var(--text-primary); }
 .icon-btn {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; cursor: pointer;
   background: var(--surface-soft); border: 1px solid var(--surface-border); color: var(--text-primary);
-  font-family: var(--font-accent); font-size: 0.95rem; transition: background 0.25s ease;
+  font-family: var(--font-accent); font-size: 0.95rem;
+  transition: background 0.14s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
 }
-.icon-btn:hover { background: var(--accent-soft); }
+.icon-btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover { background: var(--accent-soft); }
+}
 .hamburger { display: none; }
 
 /* Desktop: links hide behind the logo, then reveal on hover/focus of the bar */
@@ -571,27 +578,25 @@ html.dark .brand-seraphic { color: var(--text-primary); }
   .nav:hover .nav-links-l, .nav:hover .nav-links-r,
   .nav:focus-within .nav-links-l, .nav:focus-within .nav-links-r { pointer-events: auto; }
 
-  /* Each link breathes in — fade + rise + un-blur — and collapses softly on mouse-out. */
+  /* Each link dissolves in softly — 2px crossfade blur + rise — and collapses together on mouse-out. */
   .nav-links a {
-    opacity: 0; transform: translateY(8px) scale(0.985); filter: blur(6px);
-    transition: opacity 420ms cubic-bezier(0.16,1,0.3,1), transform 420ms cubic-bezier(0.16,1,0.3,1),
-                filter 420ms cubic-bezier(0.16,1,0.3,1), color 180ms ease;
-    will-change: opacity, transform, filter;
+    opacity: 0; transform: translateY(6px) scale(0.985); filter: blur(2px);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+                filter 200ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: opacity, transform;
   }
   .nav:hover .nav-links a, .nav:focus-within .nav-links a {
     opacity: 1; transform: translateY(0) scale(1); filter: blur(0);
   }
-  /* Continuous left-to-right stagger across the two flanking groups.
-     Four links per flank — keep these in step with the markup, or a link with no
-     delay of its own will jump the queue and break the sweep. */
-  .nav:hover .nav-links-l a:nth-child(1), .nav:focus-within .nav-links-l a:nth-child(1) { transition-delay: 20ms; }
-  .nav:hover .nav-links-l a:nth-child(2), .nav:focus-within .nav-links-l a:nth-child(2) { transition-delay: 55ms; }
-  .nav:hover .nav-links-l a:nth-child(3), .nav:focus-within .nav-links-l a:nth-child(3) { transition-delay: 90ms; }
-  .nav:hover .nav-links-l a:nth-child(4), .nav:focus-within .nav-links-l a:nth-child(4) { transition-delay: 125ms; }
-  .nav:hover .nav-links-r a:nth-child(1), .nav:focus-within .nav-links-r a:nth-child(1) { transition-delay: 160ms; }
-  .nav:hover .nav-links-r a:nth-child(2), .nav:focus-within .nav-links-r a:nth-child(2) { transition-delay: 195ms; }
-  .nav:hover .nav-links-r a:nth-child(3), .nav:focus-within .nav-links-r a:nth-child(3) { transition-delay: 230ms; }
-  .nav:hover .nav-links-r a:nth-child(4), .nav:focus-within .nav-links-r a:nth-child(4) { transition-delay: 265ms; }
+  /* Continuous left-to-right stagger across the two flanking groups (kept under 300ms total). */
+  .nav:hover .nav-links-l a:nth-child(1), .nav:focus-within .nav-links-l a:nth-child(1) { transition-delay: 8ms; }
+  .nav:hover .nav-links-l a:nth-child(2), .nav:focus-within .nav-links-l a:nth-child(2) { transition-delay: 20ms; }
+  .nav:hover .nav-links-l a:nth-child(3), .nav:focus-within .nav-links-l a:nth-child(3) { transition-delay: 32ms; }
+  .nav:hover .nav-links-l a:nth-child(4), .nav:focus-within .nav-links-l a:nth-child(4) { transition-delay: 44ms; }
+  .nav:hover .nav-links-r a:nth-child(1), .nav:focus-within .nav-links-r a:nth-child(1) { transition-delay: 56ms; }
+  .nav:hover .nav-links-r a:nth-child(2), .nav:focus-within .nav-links-r a:nth-child(2) { transition-delay: 68ms; }
+  .nav:hover .nav-links-r a:nth-child(3), .nav:focus-within .nav-links-r a:nth-child(3) { transition-delay: 80ms; }
+  .nav:hover .nav-links-r a:nth-child(4), .nav:focus-within .nav-links-r a:nth-child(4) { transition-delay: 92ms; }
   /* Exit: collapse together (no reverse stagger), softly */
   .nav:not(:hover):not(:focus-within) .nav-links a { transition-delay: 0ms; }
 
@@ -624,9 +629,11 @@ html.rm .nav-links a { transform: none !important; filter: none !important; tran
     border: 1px solid var(--surface-border); border-radius: 999px; padding: 0.55rem 0.95rem; min-height: 40px;
     cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 2px 12px -6px rgba(46,71,115,0.45);
-    transition: opacity 0.3s ease, visibility 0.3s ease, color 0.2s ease, border-color 0.2s ease;
+    transition: opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.18s cubic-bezier(0.23, 1, 0.32, 1), color 0.15s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.15s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .nav-cue:hover { color: var(--text-primary); border-color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-cue:hover { color: var(--text-primary); border-color: var(--accent); }
+  }
   /* nav engaged → the links are the interface; the cue steps aside (no edge overlap) */
   .nav:hover .nav-cue, .nav:focus-within .nav-cue, .nav.nav-pinned .nav-cue { opacity: 0; visibility: hidden; pointer-events: none; }
   /* pinned (tap/click — esp. touch, where hover doesn't exist): hold the links revealed */
@@ -644,7 +651,7 @@ html.rm .nav-cue { transition: none; }
     display: block; position: fixed; inset: var(--nav-h) 0 auto 0; z-index: 110;
     background: var(--surface-solid); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
     border-bottom: 1px solid var(--nav-border); box-shadow: 0 26px 44px -22px rgba(60,105,165,0.4);
-    padding: 0.5rem 1rem 1.25rem; transform: translateY(-12px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;
+    padding: 0.5rem 1rem 1.25rem; transform: translateY(-10px); opacity: 0; pointer-events: none; transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1), transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
   }
   .nav-menu.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
   .nav-links { flex-direction: column; align-items: stretch; gap: 0; }
@@ -694,13 +701,13 @@ html.rm .nav-cue { transition: none; }
     font-family: var(--font-accent); font-weight: 500; font-size: 0.66rem;
     letter-spacing: 0.25em; text-transform: uppercase; white-space: nowrap;
     opacity: 0; transform: translateX(5px);
-    transition: opacity 0.3s ease, transform 0.3s ease, color 0.3s ease;
+    transition: opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1), transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1);
   }
   /* The dot is the constant; the word is what arrives. */
   .rail-dot {
     flex: none; width: 8px; height: 8px; border-radius: 50%;
     border: 1px solid currentColor; background: transparent; opacity: 0.4;
-    transition: background 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    transition: background 0.18s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.18s cubic-bezier(0.23, 1, 0.32, 1), transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
   }
   .rail a:hover .rail-label,
   .rail a:focus-visible .rail-label,
@@ -802,13 +809,16 @@ html.rm .a11y-panel.open { animation: none; }
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   font-family: var(--font-accent); font-weight: 500; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
   padding: 1rem 2.4rem; border-radius: var(--btn-radius); cursor: pointer; border: 1px solid transparent;
-  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), background 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  transition: transform 0.14s cubic-bezier(0.23, 1, 0.32, 1), background 0.15s cubic-bezier(0.23, 1, 0.32, 1), color 0.15s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.15s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.16s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--cta-text); box-shadow: 0 10px 30px -10px rgba(63,114,168,0.6); }
-.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--cta-text); transform: translateY(-2px); }
 .btn-ghost { background: transparent; border: none; color: var(--text-primary); padding: 0.95rem 0.4rem;
   border-bottom: 1px solid var(--text-primary); border-radius: 0; }
-.btn-ghost:hover { color: var(--text-secondary); border-color: var(--text-secondary); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--cta-text); transform: translateY(-1px); box-shadow: 0 12px 28px -10px rgba(63,114,168,0.68); }
+  .btn-ghost:hover { color: var(--text-secondary); border-color: var(--text-secondary); }
+}
+.btn:active, .btn-primary:active { transform: scale(0.97); }
 .btn-lg { padding: 1.05rem 2.4rem; font-size: 0.82rem; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
 .btn:focus-visible, .icon-btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [data-size]:focus-visible, [data-theme]:focus-visible {
@@ -1012,7 +1022,7 @@ textarea { border-radius: 1rem; padding: 0.9rem 1.05rem; }
 .faq details { border-bottom: 1px solid var(--surface-border); }
 .faq summary { list-style: none; cursor: pointer; padding: 1.2rem 0; font-family: var(--font-display); font-weight: 400; font-size: 1.1rem; display: flex; justify-content: space-between; gap: 1rem; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: '+'; color: var(--accent-deep); font-weight: 300; transition: transform 0.3s ease; }
+.faq summary::after { content: '+'; color: var(--accent-deep); font-weight: 300; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq .a { padding: 0 0 1.3rem; color: var(--text-secondary); max-width: 70ch; }
 
@@ -1025,7 +1035,7 @@ textarea { border-radius: 1rem; padding: 0.9rem 1.05rem; }
 .acc > summary { list-style: none; cursor: pointer; padding: 1.5rem 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.1rem, 2.4vw, 1.35rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .acc > summary::-webkit-details-marker { display: none; }
 .acc > summary .ov { font-family: var(--font-accent); font-weight: 500; font-size: 0.66rem; line-height: 1.3; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-secondary); margin: 0 auto 0 0; }
-.acc > summary::after { content: '+'; color: var(--accent-deep); font-weight: 300; font-size: 1.5rem; line-height: 1; transition: transform 0.3s ease; }
+.acc > summary::after { content: '+'; color: var(--accent-deep); font-weight: 300; font-size: 1.5rem; line-height: 1; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
 .acc[open] > summary::after { transform: rotate(45deg); }
 .acc-body { padding: 0.2rem 0 2rem; }
 .acc-body > * + * { margin-top: 1.25rem; }
@@ -1093,8 +1103,9 @@ textarea { width: 100%; min-height: 110px; resize: vertical; }
     background: var(--accent); color: var(--cta-text); font-family: var(--font-brand); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.78rem;
     padding: 0.8rem 1.5rem; border-radius: 999px; text-decoration: none; white-space: nowrap;
     box-shadow: 0 12px 30px -8px rgba(40,64,110,0.55); opacity: 0; pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease; }
+    transition: opacity 0.22s cubic-bezier(0.23, 1, 0.32, 1), transform 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
   .sticky-cta.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+  .sticky-cta.show:active { transform: translateX(-50%) scale(0.97); }
   html.mono .sticky-cta { background: #2d2d2d; }
 }
 html.rm .sticky-cta { transition: none; }
@@ -1327,13 +1338,21 @@ html[dir="rtl"] .table th, html[dir="rtl"] .table td { text-align: right; }
 html[dir="rtl"] .table td.num, html[dir="rtl"] .result-row .v { text-align: left; }
 html[dir="rtl"] .result-row, html[dir="rtl"] .faq summary, html[dir="rtl"] .assure { flex-direction: row-reverse; }
 
-/* ---- Reduced motion (media + manual class) ---- */
+/* ---- Reduced motion (media + manual class): cut spatial travel, keep clear fades ---- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition-property: opacity, background-color, border-color, color, box-shadow !important;
+    transition-duration: 0.15s !important;
+  }
   .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
-html.rm *, html.rm *::before, html.rm *::after { animation: none !important; transition: none !important; }
+html.rm *, html.rm *::before, html.rm *::after {
+  animation: none !important;
+  transition-property: opacity, background-color, border-color, color, box-shadow !important;
+  transition-duration: 0.15s !important;
+}
 html.rm .reveal { opacity: 1; transform: none; }
 html.rm { scroll-behavior: auto; }
 
@@ -1368,11 +1387,11 @@ section, .wrap, .grid, [class*="grid-"], .tiers, .row, .rows, form, .footer-grid
 .est-acc-foot { font-style: italic; }
 .quiz-progress { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.6rem; }
 .quiz-bar { flex: 1; height: 4px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; }
-.quiz-bar-fill { display: block; height: 100%; width: 25%; border-radius: 999px; background: var(--accent); transition: width 0.45s cubic-bezier(0.25,1,0.5,1); }
+.quiz-bar-fill { display: block; height: 100%; width: 25%; border-radius: 999px; background: var(--accent); transition: width 0.26s cubic-bezier(0.23, 1, 0.32, 1); }
 .quiz-count { font-family: var(--font-accent); font-size: 0.72rem; letter-spacing: 0.12em; color: var(--text-secondary); white-space: nowrap; }
 .quiz-step { display: none; }
-.quiz-step.is-active { display: block; animation: quizIn 0.38s cubic-bezier(0.25,1,0.5,1); }
-@keyframes quizIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.quiz-step.is-active { display: block; animation: quizIn 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes quizIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 html.rm .quiz-step.is-active { animation: none; }
 .quiz-q { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.35rem, 4vw, 1.9rem); color: var(--text-primary); margin: 0 0 0.3rem; display: block; }
 .quiz-q:focus { outline: none; }
@@ -1471,11 +1490,14 @@ html.rm .footer .soc-row .soc-icon { transition: color 0.25s ease, border-color 
 .chub-fab { position: relative; width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--accent); color: var(--cta-text); display: grid; place-items: center; align-self: flex-end;
   box-shadow: 0 14px 34px -10px rgba(46,71,115,0.55);
-  transition: transform 0.3s cubic-bezier(.25,1,.5,1), background 0.3s ease; }
-.chub-fab:hover { transform: translateY(-2px) scale(1.04); background: var(--accent-hover); }
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), background 0.16s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .chub-fab:hover { transform: translateY(-1px) scale(1.03); background: var(--accent-hover); }
+}
+.chub-fab:active { transform: scale(0.97); }
 .chub-fab:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
 .chub-icon { position: relative; z-index: 2; display: grid; place-items: center;
-  transition: transform 0.35s cubic-bezier(.25,1,.5,1); }
+  transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
 .chub-icon svg { width: 24px; height: 24px; }
 .chub.open .chub-icon { transform: rotate(90deg) scale(0.92); }
 
@@ -1858,13 +1880,16 @@ html.dark .bx-rows .be-margin > summary { color: var(--periwinkle); }
   justify-content: flex-start; gap: 0.9rem; min-height: 56px; padding: 0.95rem 0.25rem;
   border: 0; border-bottom: 1px solid var(--surface-border); border-radius: 0; background: none;
   color: var(--text-primary); font: 400 0.95rem/1.4 var(--font-body); letter-spacing: 0.01em;
-  text-align: left; text-decoration: none; transition: color 0.3s ease;
+  text-align: left; text-decoration: none; transition: color 0.16s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .inquiry-grid .linkhub .link-btn:last-child { border-bottom: 0; }
 .inquiry-grid .linkhub .link-btn svg { width: 18px; height: 18px; color: var(--accent); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-.inquiry-grid .linkhub .link-btn::after { content: "→"; margin-left: auto; padding-left: 0.75rem; opacity: 0.45; transition: transform 0.35s ease, opacity 0.35s ease; }
-.inquiry-grid .linkhub .link-btn:hover { transform: none; background: none; color: var(--accent); }
-.inquiry-grid .linkhub .link-btn:hover::after, .inquiry-grid .linkhub .link-btn:focus-visible::after { transform: translateX(4px); opacity: 1; }
+.inquiry-grid .linkhub .link-btn::after { content: "→"; margin-left: auto; padding-left: 0.75rem; opacity: 0.45; transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.18s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .inquiry-grid .linkhub .link-btn:hover { transform: none; background: none; color: var(--accent); }
+  .inquiry-grid .linkhub .link-btn:hover::after { transform: translateX(4px); opacity: 1; }
+}
+.inquiry-grid .linkhub .link-btn:focus-visible::after { transform: translateX(4px); opacity: 1; }
 html.rm .inquiry-grid .linkhub .link-btn::after { transition: none; }
 @media (max-width: 520px) { .inquiry-grid .linkhub.card { padding: 1.6rem 1.25rem 0.75rem; } }
 
@@ -1892,11 +1917,16 @@ html.rm .inquiry-grid .linkhub .link-btn::after { transition: none; }
 .inq-path-go {
   grid-area: go; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); color: var(--accent);
-  font-size: 0.95rem; transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s ease;
+  font-size: 0.95rem; transition: background-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .inq-path.is-primary .inq-path-go { background: var(--accent); color: var(--cta-text, #fff); border-color: var(--accent); }
-.inq-path:is(:hover, :focus-visible) .inq-path-t { color: var(--accent); }
-.inq-path:is(:hover, :focus-visible) .inq-path-go { background: var(--accent); color: var(--cta-text, #fff); border-color: var(--accent); transform: translateX(3px); }
+@media (hover: hover) and (pointer: fine) {
+  .inq-path:hover .inq-path-t { color: var(--accent); }
+  .inq-path:hover .inq-path-go { background: var(--accent); color: var(--cta-text, #fff); border-color: var(--accent); transform: translateX(3px); }
+}
+.inq-path:focus-visible .inq-path-t { color: var(--accent); }
+.inq-path:focus-visible .inq-path-go { background: var(--accent); color: var(--cta-text, #fff); border-color: var(--accent); transform: translateX(3px); }
+.inq-path:active .inq-path-go { transform: scale(0.95); }
 .inq-meta {
   margin-top: 0.35rem; padding-top: 1.15rem; border-top: 1px solid var(--surface-border);
   text-align: center; display: grid; gap: 0.45rem; justify-items: center;

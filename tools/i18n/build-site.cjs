@@ -70,7 +70,7 @@ async function collect() {
    return result;
   },files.map(f=>[f,read(f)]));
   // Capture dynamically rendered controls in the main service journeys.
-  for(const f of ['index.html','sourcingandstyling.html','service-request.html','fashion-directory.html','find.html','estimate.html','lookbook.html','links.html','style-quiz.html','style-profile.html','redeem.html']){
+  for(const f of ['index.html','prices.html','boutique-calculator.html','for-boutiques.html','sourcingandstyling.html','service-request.html','fashion-directory.html','find.html','estimate.html','lookbook.html','links.html','style-quiz.html','style-profile.html','redeem.html']){
    await page.goto('http://127.0.0.1:8732/'+f,{waitUntil:'domcontentloaded',timeout:60000});
    await page.evaluate(()=>{try{localStorage.setItem('ss-lang','en');window.SS_setLang?.('en');}catch{}});
    await new Promise(r=>setTimeout(r,500));
@@ -269,6 +269,10 @@ async function build(){
       }
     }
     return null;
+  }
+  for(const key of source.strings)if(!dict[key]&&key.includes('Sài Gòn')){
+    const alt=key.replace(/Sài Gòn/g,'Saigon');
+    if(typeof dict[alt]==='string'&&dict[alt].trim())dict[key]=dict[alt];
   }
   for(const key of source.strings)if(!dict[key]){
     const value=composed(key);if(value!==null){dict[key]=value;continue;}

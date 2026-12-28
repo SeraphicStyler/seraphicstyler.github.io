@@ -91,7 +91,7 @@
 
   /* ---- Text rewriting -------------------------------------------------- */
   var VN = '\\d[\\d.,]*(?:k|M)?(?:\\s*[–-]\\s*\\d[\\d.,]*(?:k|M)?)?\\s*₫';
-  var RATE_AFTER = /^\s*(\/\s*\$|\/\s*USD|=\s*\$\s*1|to the dollar|to \$1|per (US)?\s?\$)/;
+  var RATE_AFTER = /^\s*(\/\s*\$|\/\s*USD|=\s*\$\s*1|to the dollar|to \$1|per (US)?\s?\$|cho một đô la|đổi\s+1\s*\$|par rapport au dollar|pour un dollar|por dólar|pro Dollar|per dollar|за доллар|ドル|달러|ดอลลาร์|ដុល្លារ|डॉलर|dolar|دولار|دلار|dolyar|dolarów|per USD|প্রতি ডলার|换一美元|兑1美元)/i;
   var USD_RE = /(~|≈)?\s?(?<![A-Za-z$])\$\s?(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s*[–-]\s*\$?(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?))?/g;
   function rewrite(s) {
     if (s.indexOf('₫') < 0 && (shown() === 'USD' || s.indexOf('$') < 0)) return s;
@@ -129,7 +129,11 @@
     if (skipped(node)) return;
     var next = rewrite(base);
     seen.add(node);
-    if (next !== node.nodeValue) node.nodeValue = next;
+    if (next !== node.nodeValue) {
+      window.__SS_VC_WRITING = true;
+      try { node.nodeValue = next; }
+      finally { window.__SS_VC_WRITING = false; }
+    }
     out.set(node, next);
   }
   function walk(root) {
@@ -156,9 +160,10 @@
 
   /* ---- The one-line note + the "Prices in …" chip ---------------------- */
   function noteText() {
-    return shown() === 'USD'
-      ? 'Prices are in US dollars. A ~ means the figure is converted from the shop’s own price; your quote fixes the exact amount.'
-      : 'Prices are shown in ' + shown() + ', converted at today’s rate with a small allowance for exchange and card fees. A ~ means converted; your quote fixes the exact amount.';
+    var enUsd = 'Prices are in US dollars. A ~ means the figure is converted from the shop’s own price; your quote fixes the exact amount.';
+    var enCur = 'Prices are shown in {cur}, converted at today’s rate with a small allowance for exchange and card fees. A ~ means converted; your quote fixes the exact amount.';
+    if (shown() === 'USD') return typeof window.SS_T === 'function' ? window.SS_T('vc.note.usd', enUsd) : enUsd;
+    return typeof window.SS_TF === 'function' ? window.SS_TF('vc.note.cur', enCur, { cur: shown() }) : enCur.replace('{cur}', shown());
   }
   function notes() { document.querySelectorAll('[data-vc-note]').forEach(function (n) { n.textContent = noteText(); }); }
   function chips() {
@@ -243,7 +248,15 @@
         q.forEach(function (n) { if (n.isConnected && inScope(n)) walk(n); });
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('ss:lang', function () {
+      if (window.SS_SITE_I18N && window.SS_SITE_I18N.ready) window.SS_SITE_I18N.ready.then(renderAll);
+      else renderAll();
+    });
   }
   window.SS_VC = { money: function (usd) { return money(usd); }, currency: shown, set: setCurrency, rewrite: rewrite };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  function boot() {
+    if (window.SS_SITE_I18N && window.SS_SITE_I18N.ready) window.SS_SITE_I18N.ready.then(start);
+    else start();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

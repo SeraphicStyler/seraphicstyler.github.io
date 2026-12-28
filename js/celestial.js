@@ -26,11 +26,6 @@
     'vec3 film(float t){return .55+.45*cos(6.2832*(t+vec3(0.,.33,.67)));}',
     /* cream, ice, periwinkle, cobalt, royal, midnight */
     'vec3 ramp(float x){vec3 c=vec3(.976,.961,.941);c=mix(c,vec3(.86,.905,.975),smoothstep(0.,.18,x));c=mix(c,vec3(.60,.71,.93),smoothstep(.18,.38,x));c=mix(c,vec3(.20,.42,.78),smoothstep(.38,.6,x));c=mix(c,vec3(.10,.23,.58),smoothstep(.6,.82,x));return mix(c,vec3(.05,.10,.30),smoothstep(.82,1.,x));}',
-    /* a pearl: pink, sky and peach clouds around a white heart, a line of beads, a soft rim */
-    'vec4 pearl(vec2 q,float r,float s){float d=length(q*vec2(1.,1.04+.05*sin(T*.2+s)))/r;if(d>1.75)return vec4(0.);vec2 u=q/r;vec2 w=vec2(fb(u*1.4+s+T*.05),fb(u*1.4-s-T*.04+3.));',
-    'vec3 c=mix(vec3(1.,.70,.85),vec3(.62,.80,1.),smoothstep(.3,.7,w.x));c=mix(c,vec3(1.,.89,.74),smoothstep(.45,.8,w.y));c=mix(c,vec3(1.),smoothstep(.58,.0,length(u+(w-.5)*.6)));',
-    'c+=exp(-pow(u.y*24.,2.))*pow(.5+.5*sin(u.x*26.+T*.6+s),14.)*.9*smoothstep(.86,.55,d);float rim=smoothstep(.6,.98,d)*smoothstep(1.14,.98,d);c=mix(c,vec3(1.,.94,.91)+film(d*1.6+atan(q.y,q.x)*.12+T*.02)*.14,rim*.85);',
-    'float al=smoothstep(1.16,.84,d);float au=exp(-pow(max(d-.95,0.)*2.2,2.))*.42;return vec4(c,max(al,au*(1.-al)));}',
     'void main(){vec2 uv=gl_FragCoord.xy/R;float A=R.x/R.y;vec2 p=(uv-.5)*vec2(A,1.);float t=T,sc=S*.72;',
     'vec2 w=vec2(fb(p*1.3+vec2(t*.035,-t*.02)),fb(p*1.3+vec2(-t*.03,t*.025)+4.7))-.45;',
     /* light above, deep below, deepening as you travel down the page, with bands sweeping sideways */
@@ -42,13 +37,9 @@
     'vec2 c0=vec2(0.,-.03+sc);float rx=.2+.33*A,R0=min(.395,.2+.2*A);float e=length((p-c0+w*.1)/vec2(rx,.37));float f=1.-smoothstep(.55,1.18,e);',
     'float cl=fb((p-c0)*2.2+vec2(t*.05,-t*.03));float c2=fb((p-c0)*1.7+vec2(-t*.04,t*.05)+9.);vec3 fd=N>.5?mix(vec3(.05,.08,.26),vec3(.13,.16,.42),cl):mix(vec3(.17,.40,.78),vec3(.33,.48,.88),cl);fd+=(N>.5?vec3(.2,.1,.26):vec3(.42,.16,.34))*smoothstep(.42,.72,c2)*.55;col=mix(col,fd,f*.97);',
     'float r=length(p-c0)+(w.x+w.y)*.012,an=atan(p.y-c0.y,p.x-c0.x);float ins=smoothstep(R0,R0-.015,r);col=mix(col,vec3(.72,.82,1.),pow(r/R0,4.)*ins*.42);',
-    'float rg=exp(-pow((r-R0)/.012,2.)),gw=exp(-pow((r-R0)/.075,2.));col+=(film(r*6.+an*.16+t*.03)*.55+.45)*rg*.5+(film(r*2.5+an*.1+t*.02)*.5+.5)*gw*.13;',
-    /* pearls that float beside the words, then keep you company down the page */
-    'vec4 o=pearl(p-vec2(-.33*A,-.27+sc*1.25)-.018*vec2(sin(t*.2),cos(t*.17)),.095+.035*A,1.3);col=mix(col,o.rgb,o.a);',
-    'o=pearl(p-vec2(.27*A,.31+sc*1.1)-.02*vec2(cos(t*.16),sin(t*.21)),.05+.025*A,4.1);col=mix(col,o.rgb,o.a);',
-    'for(int i=0;i<2;i++){float m=floor(sc/1.6)+float(i);o=pearl(p-vec2((mod(m,2.)<1.?-.46:.46)*A,-1.1-m*1.6+sc+.02*sin(t*.2+m)),.2,m*2.3+.7);col=mix(col,o.rgb,o.a*.92);}',
-    /* prism light drifting through the corners */
-    'for(int i=0;i<4;i++){float fi=float(i),an2=.85+fi*.37+.12*sin(t*.06+fi);vec2 dr=vec2(cos(an2),sin(an2));vec2 q=p-vec2((fi<2.?-1.:1.)*(.34+.06*fi)*A,mod(fi,2.)<1.?.3:-.22)-.06*vec2(sin(t*.11+fi),cos(t*.09+fi*2.));float l=dot(q,dr),a2=dot(q,vec2(-dr.y,dr.x)),wd=.035+.012*fi;float s=exp(-pow(l/.34,2.))*exp(-pow(a2/wd,2.)),pu=.55+.45*sin(t*.23+fi*1.7);col=mix(col,film(a2/wd*.28+.1*fi+t*.02)+.25,s*pu*(N>.5?.28:.4));col+=exp(-pow(l/.16,2.))*exp(-pow(a2/(wd*.3),2.))*pu*.4;}',
+    'float rg=exp(-pow((r-R0)/.012,2.)),gw=exp(-pow((r-R0)/.075,2.));col+=(film(r*6.+an*.16+t*.03)*.55+.45)*rg*.5+(film(r*2.5+an*.1+t*.02)*.5+.5)*gw*.14;',
+    /* prism light drifting softly through the corners */
+    'for(int i=0;i<4;i++){float fi=float(i),an2=.85+fi*.37+.12*sin(t*.06+fi);vec2 dr=vec2(cos(an2),sin(an2));vec2 q=p-vec2((fi<2.?-1.:1.)*(.34+.06*fi)*A,mod(fi,2.)<1.?.3:-.22)-.06*vec2(sin(t*.11+fi),cos(t*.09+fi*2.));float l=dot(q,dr),a2=dot(q,vec2(-dr.y,dr.x)),wd=.038+.013*fi;float s=exp(-pow(l/.38,2.))*exp(-pow(a2/wd,2.)),pu=.55+.45*sin(t*.23+fi*1.7);col=mix(col,film(a2/wd*.28+.1*fi+t*.02)+.25,s*pu*(N>.5?.3:.44));col+=exp(-pow(l/.18,2.))*exp(-pow(a2/(wd*.28),2.))*pu*.44;}',
     'col+=(h(gl_FragCoord.xy+T)-.5)/110.;float al=N>.5?clamp(max(col.r,max(col.g,col.b))*1.5,0.,1.):1.;gl_FragColor=vec4(col,al);}'
   ].join('\n');
   function compile() {

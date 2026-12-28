@@ -238,6 +238,7 @@ def build_prices():
   <a class="lg-top-link" href="#top" aria-label="Back to top">↑</a>
   <script>SS_PRICING.initPricesPage();</script>
   <script src="js/visitor-currency.js?v=2026-11-07a" defer></script>
+  <script src="js/a11y-panel.js" defer></script>
 </body>
 </html>
 '''

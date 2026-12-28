@@ -41,7 +41,7 @@
   /* The visitor's time zone names their country closely enough to suggest a
      language, with no permission prompt and nothing sent anywhere. */
   var TZ_COUNTRY = {
-    'Asia/Ho_Chi_Minh':'VN','Asia/Sài Gòn':'VN','Asia/Shanghai':'CN','Asia/Chongqing':'CN','Asia/Urumqi':'CN','Asia/Hong_Kong':'HK','Asia/Macau':'MO','Asia/Taipei':'TW',
+    'Asia/Ho_Chi_Minh':'VN','Asia/Saigon':'VN','Asia/Shanghai':'CN','Asia/Chongqing':'CN','Asia/Urumqi':'CN','Asia/Hong_Kong':'HK','Asia/Macau':'MO','Asia/Taipei':'TW',
     'Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Bangkok':'TH','Asia/Jakarta':'ID','Asia/Makassar':'ID','Asia/Jayapura':'ID','Asia/Pontianak':'ID','Asia/Manila':'PH',
     'Asia/Phnom_Penh':'KH','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Tehran':'IR','Asia/Riyadh':'SA','Asia/Dubai':'AE','Asia/Qatar':'QA','Asia/Kuwait':'KW',
     'Asia/Bahrain':'BH','Asia/Muscat':'OM','Asia/Amman':'JO','Asia/Beirut':'LB','Asia/Baghdad':'IQ','Asia/Aden':'YE','Africa/Cairo':'EG','Africa/Casablanca':'MA',
@@ -83,12 +83,32 @@
   document.head.appendChild(styles);
 
   var card = null, toast = null, toastTimer = 0, offerTimer = 0;
+  var toastRemaining = 0, toastStart = 0;
   var EN_NAMES = null;
   try { EN_NAMES = new Intl.DisplayNames(['en'], { type: 'language' }); } catch (_) {}
   function englishName(code) { return (EN_NAMES && EN_NAMES.of(code)) || NAMES[code] || code; }
 
   function dismiss() { clearTimeout(offerTimer); offerTimer = 0; if (card) { card.remove(); card = null; } }
-  function dismissToast() { if (toast) { toast.remove(); toast = null; } clearTimeout(toastTimer); }
+  function dismissToast() { if (toast) { toast.remove(); toast = null; } clearTimeout(toastTimer); toastTimer = 0; toastRemaining = 0; }
+  function scheduleToast(ms) {
+    clearTimeout(toastTimer);
+    toastRemaining = ms;
+    if (document.hidden) return;
+    toastStart = Date.now();
+    toastTimer = setTimeout(dismissToast, ms);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!toast) return;
+    if (document.hidden) {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = 0;
+        toastRemaining = Math.max(0, toastRemaining - (Date.now() - toastStart));
+      }
+    } else if (toastRemaining > 0 && !toastTimer) {
+      scheduleToast(toastRemaining);
+    }
+  });
 
   function showToast(message, undoCode) {
     dismissToast();
@@ -107,7 +127,7 @@
       toast.appendChild(undo);
     }
     document.body.appendChild(toast);
-    toastTimer = setTimeout(dismissToast, 9000);
+    scheduleToast(9000);
   }
 
   function apply(countryCode) {
@@ -220,14 +240,16 @@
   }
 
   function injectSettingsRow() {
+    if (document.querySelector('.geo-lang-row')) return true;
     var select = document.querySelector('#langSelect, .ss-lang-select');
-    if (!select) return;
-    var langRow = select.closest('.a11y-row');
-    if (!langRow || !langRow.parentNode) return;
+    if (!select) return false;
+    var langRow = select.closest('.a11y-row, .ss-a11y-row');
+    if (!langRow || !langRow.parentNode) return false;
+    var isShared = langRow.classList.contains('ss-a11y-row');
     var row = document.createElement('div');
-    row.className = 'a11y-row geo-lang-row';
+    row.className = (isShared ? 'ss-a11y-row' : 'a11y-row') + ' geo-lang-row';
     var label = document.createElement('p');
-    label.className = 'a11y-h';
+    label.className = isShared ? 'ss-a11y-h' : 'a11y-h';
     label.textContent = 'Detect from location';
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -237,10 +259,14 @@
     row.appendChild(label);
     row.appendChild(btn);
     langRow.parentNode.insertBefore(row, langRow.nextSibling);
+    return true;
   }
 
   function boot() {
-    injectSettingsRow();
+    if (!injectSettingsRow()) {
+      document.addEventListener('DOMContentLoaded', injectSettingsRow, { once: true });
+      setTimeout(injectSettingsRow, 0);
+    }
     var host = location.hostname;
     var debug = /[?&]geolang=([A-Za-z]{2})\b/.exec(location.search);
     if (debug && (host === '127.0.0.1' || host === 'localhost')) { apply(debug[1]); return; }

@@ -266,11 +266,18 @@
   });
   /* Swipe sideways on a phone to step through houses. */
   var sx = null, sy = null;
-  dlg.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+  dlg.addEventListener('touchstart', function (e) {
+    if (e.touches.length > 1) { sx = null; return; }
+    var t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+  }, { passive: true });
+  dlg.addEventListener('touchmove', function (e) {
+    if (e.touches.length > 1) sx = null;
+  }, { passive: true });
   dlg.addEventListener('touchend', function (e) {
     if (sx == null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1);
   }, { passive: true });
+  dlg.addEventListener('touchcancel', function () { sx = null; }, { passive: true });
 
   doc.addEventListener('click', function (e) {
     var open = e.target.closest('.fw-tile, .fs-tile, .fw-card-open');

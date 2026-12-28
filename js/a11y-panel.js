@@ -88,8 +88,10 @@
 
     var sel = panel.querySelector('select');
     var langRow = panel.querySelector('[data-row="lang"]');
+    var langWired = false;
     function fillLangs(langs) {
-      if (sel.options.length) return;
+      langRow.hidden = false;
+      if (sel.options.length) { syncLang(); return; }
       langs.forEach(function (l) {
         var o = document.createElement('option'); o.value = l.code; o.textContent = l.name; sel.appendChild(o);
       });
@@ -98,16 +100,21 @@
     function syncLang() {
       if (typeof window.SS_LANG === 'function' && sel.options.length) sel.value = window.SS_LANG();
     }
-    var langs = window.SS_LANGS_LIST || window.SS_LANGS;
-    if (langs && langs.length) {
-      fillLangs(langs);
+    function wireLang() {
+      if (langWired) return;
+      var l2 = window.SS_LANGS_LIST || window.SS_LANGS;
+      if (!l2 || !l2.length) return;
+      langWired = true;
+      fillLangs(l2);
       sel.addEventListener('change', function () { if (window.SS_setLang) window.SS_setLang(sel.value); });
       document.addEventListener('ss:lang', syncLang);
-    } else if (typeof window.SS_setLang === 'function') {
-      document.addEventListener('ss:lang', function once() {
-        var l2 = window.SS_LANGS_LIST || window.SS_LANGS;
-        if (l2 && l2.length) { fillLangs(l2); sel.addEventListener('change', function () { window.SS_setLang(sel.value); }); document.addEventListener('ss:lang', syncLang); }
-      }, { once: true });
+    }
+    var langs = window.SS_LANGS_LIST || window.SS_LANGS;
+    if (langs && langs.length) {
+      wireLang();
+    } else if (typeof window.SS_setLang === 'function' || window.SS_SITE_I18N) {
+      document.addEventListener('ss:lang', wireLang, { once: true });
+      if (window.SS_SITE_I18N && window.SS_SITE_I18N.ready) window.SS_SITE_I18N.ready.then(wireLang);
     } else {
       langRow.hidden = true;
     }

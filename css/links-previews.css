@@ -1,0 +1,32 @@
+.bio-lab[hidden],.bio-lab [hidden],.lab-jump[hidden] { display:none!important; }
+.bio .lab-jump { display:block; width:fit-content; padding:12px 20px; margin:0 auto 24px; color:var(--at-ink); background:var(--surface-solid); border:1px solid var(--surface-border); border-radius:28px; font:500 16px/1.5 var(--font-body); text-decoration:none; }
+.bio-lab { position:relative; margin:48px auto 0; padding:clamp(16px,3vw,34px); background:var(--surface-solid); color:var(--text-primary); border-radius:28px; border:1px solid var(--surface-border); scroll-margin-top:90px; text-align:start; }
+.bio .bio-lab>h2 { font:400 clamp(30px,4vw,42px)/1.2 var(--font-display); text-align:center; margin:0 auto 22px; color:inherit; }
+.bio-lab .lab-switch { display:flex; justify-content:center; gap:4px; flex-wrap:wrap; margin:0 auto 24px; border-bottom:1px solid var(--surface-border); }
+.lab-switch button { background:none; border:0; border-bottom:3px solid transparent; padding:10px clamp(10px,2vw,22px); color:inherit; font:500 16px/1.4 var(--font-body); cursor:pointer; min-height:46px; }
+.lab-switch button[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); border-radius:12px 12px 0 0; }
+.bio-lab .lab-view { margin:0; padding-block:0; scroll-margin-top:175px; }
+.bio-lab #styling-example { margin:0; padding:clamp(16px,3vw,30px); }
+.bio-lab .lab-view:not(.sx)>h3,.bio-lab .section-head h3 { margin:0 0 16px; font:400 clamp(22px,3vw,30px)/1.3 var(--font-display); color:inherit; text-align:center; }
+.bio-lab .section-head { margin:0 auto; }
+.bio-lab .section-head .lead { font:400 16px/1.55 var(--font-body); color:inherit; }
+.bio-lab .et-tour { margin-top:0; grid-template-columns:minmax(0,1.22fr) minmax(0,1fr); gap:24px; }
+.bio-lab .et-action { margin-bottom:0; }
+.bio-lab #prices .pm-cards { margin-top:16px; }
+.bio-lab #prices .pm-panel { border:none; padding:0; }
+.bio-lab .pw-rules a { color:inherit; text-decoration:underline; }
+.bio-lab #directory .dir-stats { display:flex; flex-wrap:wrap; gap:18px; padding:0; margin:0 0 18px; list-style:none; font-size:14px; }
+.bio-lab .dir-stats b { display:block; font:500 28px/1.3 var(--font-display); }
+.bio-lab .dir-cta2 { display:block; margin-top:12px; color:var(--accent); font-size:15px; }
+@media(max-width:960px) {
+ .bio-lab .et-tour { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:620px) {
+ .bio .bio-lab { margin-inline:-8px; padding:18px 12px; }
+ .bio-lab .lab-switch { gap:4px; border:0; margin-bottom:16px; }
+ .lab-switch button,.lab-switch button[aria-pressed=true] { border:1px solid var(--surface-border); font-size:14px; padding:9px; border-radius:16px; }
+ .lab-switch button[aria-pressed=true] { background:var(--text-primary); color:var(--surface-solid); }
+ .bio-lab .sx { padding:14px; }
+ .bio-lab .et-scene { padding:12px; }
+ .bio-lab #prices .pm-card { padding:10px; }
+}
