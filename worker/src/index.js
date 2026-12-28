@@ -33,7 +33,7 @@ import { extract } from './extract.js';
 const ALLOWED_ORIGINS = [
   'https://www.seraphicstyler.com',
   'https://seraphicstyler.com',
-  'https://sandriatran.github.io',
+  'https://seraphicstyler.github.io',
   'http://localhost:8742'
 ];
 const MAX_BYTES = 512 * 1024;

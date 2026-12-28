@@ -12,7 +12,7 @@
    Closes with the button, Esc, or a tap outside. Keyboard-reachable, works
    in light/dark/mono/high-contrast, respects reduced motion, hidden in print.
    Styles: css/contact-hub.css (added by this script, so every page that
-   loads this file gets the same button). Modelled on thesoftbunnyxx.com.
+   loads this file gets the same button).
    ====================================================================== */
 (function () {
   'use strict';

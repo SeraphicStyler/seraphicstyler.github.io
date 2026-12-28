@@ -1,4 +1,4 @@
-/* Reading highlight: shared by San Fitness, Sanraphically, The Soft Bunny and Seraphic Styler.
+/* Reading highlight.
    Styles in reading-highlight.css; each site sets its palette there.
 
    Every reading block is coloured line by line as it passes a reading line
